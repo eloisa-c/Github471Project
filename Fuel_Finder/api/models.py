@@ -22,6 +22,7 @@ class User(models.Model):
     password_hash = models.CharField(max_length=64, blank=True, null=True)
     join_date = models.DateField(blank=True, null=True)
     region_code = models.ForeignKey(Region, models.DB_SET_NULL, db_column='region_code', blank=True, null=True)
+    session_id = models.CharField(max_length=50)
 
     class Meta:
         managed = False

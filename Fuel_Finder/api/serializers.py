@@ -1,12 +1,46 @@
 from rest_framework import serializers
-from .models import User
+from .models import *
 
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('username', 'password_hash', 'join_date', 'region_code')
+        fields = ('username', 'password_hash', 'join_date', 'region_code', 'session_id')
 
 class CreateUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('username', 'password_hash', 'region_code')
+
+
+class ReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Reports
+        fields = ('report_no', 'fuel_type', 'price_paid', 'time_of_report', 'station', 'username')
+
+class SubmitReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Reports
+        fields = ('fuel_type', 'price_paid', 'station')
+
+
+
+class LoginSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ('username', 'password_hash')
+
+
+class StationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FuelStation
+        fields = ('station_id', 'location', 'name', 'region_code')
+
+class CreateStationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FuelStation
+        fields = ('name', 'location', 'region_code')
+
+class DeleteStationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FuelStation
+        fields = ['station_id']

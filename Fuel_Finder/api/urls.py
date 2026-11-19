@@ -1,7 +1,16 @@
 from django.urls import path
-from .views import UserView, CreateUserView
+from .views import *
 
 urlpatterns = [
-    path('user', UserView.as_view()),
-    path('new_user', CreateUserView.as_view())
+    path('users', UserView.as_view()),
+    path('new-user', CreateUserView.as_view()),
+
+    path('all-reports', ReportView.as_view()),
+    path('new-report', SubmitReportView.as_view()),
+
+    path('login', LoginView.as_view()),
+
+    path('stations', StationView.as_view()),
+    path('new-station', CreateStationView.as_view()),
+    path('delete-station', DeleteStationView.as_view())
 ]
