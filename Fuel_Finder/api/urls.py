@@ -12,5 +12,8 @@ urlpatterns = [
 
     path('stations', StationView.as_view()),
     path('new-station', CreateStationView.as_view()),
-    path('delete-station', DeleteStationView.as_view())
+    path('delete-station', DeleteStationView.as_view()),
+
+    path('promote-verified', PromoteToVerifiedView.as_view()),
+    path('promote-admin', PromoteToAdminView.as_view())
 ]

@@ -44,3 +44,21 @@ class DeleteStationSerializer(serializers.ModelSerializer):
     class Meta:
         model = FuelStation
         fields = ['station_id']
+
+
+
+class PromoteToVerifiedSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Verified
+        fields = ['username']
+
+class PromoteToAdminSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Admin
+        fields = ['username', 'salary']
+
+
+class PromoteToAdminSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Admin
+        fields = ['username', 'salary']
