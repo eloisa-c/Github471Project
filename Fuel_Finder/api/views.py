@@ -247,13 +247,48 @@ class PromoteToAdminView(APIView):
         return Response(status=status.HTTP_200_OK)
 
 
+class CreateCommentView(APIView):
+    serializer_class = CreateCommentSerializer
 
+    def generate_comment_no(self):
+        len = 2147483647
+        while True:
+            code = random.randrange(len)
+            if (Comments.objects.filter(comment_id=code).count() == 0):
+                break
+        return code
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
+            return Response(status=status.HTTP_403_FORBIDDEN)
+            
+        # Check to see if the user is logged in and if they are verified 
+        user = checkForVerifiedPerms(self.request.session.session_key)
+        if user == None:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+
+        # Grab user input
+        content = serializer.data.get('content')
+        try: 
+            station = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE station_id = %s", [serializer.data.get('station')])[0]
+        except IndexError:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        # insert into DB
+        comment = Comments(comment_id=self.generate_comment_no(), comment_date=datetime.datetime.now(), 
+                            content=content , station=station, username=user)
+        comment.save()
+
+        return Response(status=status.HTTP_200_OK)
+
+        
 
 
 class GetGasPricesView(APIView): 
     serializer_class = PromoteToAdminSerializer
 
-    def post(self, request, format=None):
+    def post(self, request, format=None): # TODO
         "SELECT * FROM FUEL_STATION"
 
 

@@ -62,3 +62,9 @@ class PromoteToAdminSerializer(serializers.ModelSerializer):
     class Meta:
         model = Admin
         fields = ['username', 'salary']
+
+
+class CreateCommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Comments
+        fields = ['content', 'station']
