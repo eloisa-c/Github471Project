@@ -18,14 +18,8 @@ export default function LoginPage(props) {
     const[error_msg, setError_msg] = useState('');
     const navigate = useNavigate();
 
-    const handleUsername = e => {
-        setUsername(e.target.value)
-    }
-    const handlePassword = e => {
-        setPassword(e.target.value)
-    }
 
-    const handleLoginButtonPressed = () => {
+    async function handleLoginButtonPressed() {
         const requestOptions = {
             method: 'POST',
             headers: {'Content-Type': 'application/json' },
@@ -35,16 +29,10 @@ export default function LoginPage(props) {
             })
         };
 
-        // fetch('/api/login', requestOptions).then((response) =>
-        //     response.json(), 
-        // ).then((data) => navigate('/'));
-        handleLoginResponse(requestOptions);
-    }
-
-    async function handleLoginResponse(requestOptions) {
         const response = await fetch('/api/login', requestOptions)
+        const data = await response.json();
         if (!response.ok) {
-            setError_msg("Invalid username or password")
+            setError_msg(data)
         }
         else {
             navigate('/');
@@ -66,7 +54,7 @@ export default function LoginPage(props) {
                     label="Username" 
                     type="username" 
                     autoComplete="current-password"
-                    onChange={handleUsername}
+                    onChange={(e) => setUsername(e.target.value)}
                 />
             </Grid>
             <Grid item xs={12} align="center">
@@ -75,7 +63,7 @@ export default function LoginPage(props) {
                     label="Password" 
                     type="password" 
                     autoComplete="current-password"
-                    onChange={handlePassword}
+                    onChange={(e) => setPassword(e.target.value)}
                 />
             </Grid>
 

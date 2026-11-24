@@ -2,6 +2,8 @@ from django.urls import path
 from .views import *
 
 urlpatterns = [
+    path('regions', RegionView.as_view()),
+
     path('users', UserView.as_view()),
     path('new-user', CreateUserView.as_view()),
 

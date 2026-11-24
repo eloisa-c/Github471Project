@@ -12,6 +12,10 @@ import hashlib, datetime, random
 
 
 # Create your views here.
+class RegionView(generics.ListAPIView):
+    queryset = Region.objects.all()
+    serializer_class = RegionSerializer
+
 class UserView(generics.ListAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
@@ -29,7 +33,7 @@ class CreateUserView(APIView):
 
         # Checks to see if creating a user in the DB would be safe (Therefore if the user already exists this will trigger)
         if not serializer.is_valid():
-            return Response(status=status.HTTP_403_FORBIDDEN)
+            return Response("That Username is already taken", status=status.HTTP_403_FORBIDDEN)
 
         # Make sure the region field isn't empty
         username = serializer.data.get('username')
@@ -37,7 +41,7 @@ class CreateUserView(APIView):
         try: 
             region_code = Region.objects.raw("SELECT * FROM REGION WHERE region_code = %s", [serializer.data.get('region_code')])[0]
         except IndexError:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            return Response("Invalid Region", status=status.HTTP_404_NOT_FOUND)
 
 
         # Hash the password for storage
@@ -49,7 +53,7 @@ class CreateUserView(APIView):
             
         
         # Create User Here (will need to hash and salt password) ALSO going to need to add a session-key field to the database
-        return Response(status=status.HTTP_201_CREATED)
+        return Response("Created", status=status.HTTP_201_CREATED)
 
 
         
@@ -129,7 +133,7 @@ class LoginView(APIView):
         user.save(update_fields=['session_id'])
         
 
-        return Response(status=status.HTTP_202_ACCEPTED)
+        return Response("Login Completed", status=status.HTTP_202_ACCEPTED)
 
 
 class StationView(generics.ListAPIView):

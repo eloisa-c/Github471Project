@@ -68,3 +68,10 @@ class CreateCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comments
         fields = ['content', 'station']
+
+
+
+class RegionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Region
+        fields = ['region_code']
