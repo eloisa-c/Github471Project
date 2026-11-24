@@ -10,4 +10,5 @@ urlpatterns = [
 
     path('admin/users', index),
     path('admin/ban/<str:username>', index),
+    path('admin/reports', index),
 ]

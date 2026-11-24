@@ -22,5 +22,9 @@ urlpatterns = [
     path('promote-verified', PromoteToVerifiedView.as_view()),
     path('promote-admin', PromoteToAdminView.as_view()),
 
-    path('new-comment', CreateCommentView.as_view())
+    path('new-comment', CreateCommentView.as_view()),
+
+
+    path('reports', ReportView.as_view()),
+    path('remove-report', OverseeReport.as_view()),
 ]

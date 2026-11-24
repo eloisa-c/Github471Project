@@ -102,9 +102,21 @@ class CreateUserView(APIView):
 
 
         
-class ReportView(generics.ListAPIView):
-    queryset = Reports.objects.all()
+class ReportView(APIView):
     serializer_class = ReportSerializer
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+        reports = Reports.objects.raw("SELECT * FROM REPORTS WHERE report_no NOT IN (Select report_no FROM OVERSEES WHERE remove_verdict = 1)")
+
+        data = []
+        for report in reports:
+            reportinfo = ReportSerializer(report).data
+            data.append(reportinfo)
+        return Response(data, status=status.HTTP_200_OK)
                 
 class SubmitReportView(APIView):
     serializer_class = SubmitReportSerializer
@@ -144,6 +156,35 @@ class SubmitReportView(APIView):
 
         
         return Response(status=status.HTTP_201_CREATED)
+
+class OverseeReport(APIView):
+    serializer_class = OverseeReportSerializer
+
+    def post(self, request, format=None):
+
+        # get the user attached to the session (if there is not one respond with a 404_not_found)
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("User Lacks Permision", status=status.HTTP_404_NOT_FOUND)
+
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid():
+            return Response("Report has already been overseen", status=status.HTTP_400_BAD_REQUEST)
+
+        report_no = serializer.data.get('report_no')
+        try:
+            report = Reports.objects.raw("SELECT * FROM REPORTS WHERE report_no = %s", [report_no])[0]
+        except IndexError:
+            return Response("Invalid Report#: " + str(report_no), status=status.HTTP_404_NOT_FOUND)
+
+        oversee_thing = Oversees(username=requesting_user, report_no=report, remove_verdict=True, reason="")
+        oversee_thing.save()
+
+
+        return Response("Report Removed", status=status.HTTP_200_OK)
+
+
+
 
         
 class LoginView(APIView):
@@ -426,7 +467,7 @@ def checkForVerifiedPerms(sessionID):
     return user
 
 
-def updateStationPrice(station_id): # TODO add some sort of date contraint on whats considered for the avg price
+def updateStationPrice(station_id): # TODO add some sort of date contraint on whats considered for the avg price ALSO exclude reports that have been overseen with a remove verdict of true
     Regular_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'REGULAR' GROUP BY station_id", [station_id])[0]
     Premium_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'PREMIUM_GAS' GROUP BY station_id", [station_id])[0]
     diesel_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'DIESEL' GROUP BY station_id", [station_id])[0]

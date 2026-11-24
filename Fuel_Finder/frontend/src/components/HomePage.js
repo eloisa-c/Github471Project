@@ -3,7 +3,8 @@ import SubmitPage from './SubmitPage';
 import LoginPage from './LoginPage';
 import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
-
+import ManageUsersPage from './ManageUsersPage';
+import OverseeReportsPage from "./OverseeReportsPage";
 import {
     BrowserRouter as Router,
     Routes,
@@ -11,7 +12,7 @@ import {
     Link,
     Navigate,
 } from "react-router-dom";
-import ManageUsersPage from "./ManageUsersPage";
+
 
 export default class HomePage extends Component {
     constructor(props) {
@@ -28,6 +29,8 @@ export default class HomePage extends Component {
 
                 <Route path='/admin/users' Component={ManageUsersPage}> </Route>
                 <Route path='/admin/ban/:username' Component={BanPage}> </Route>
+
+                <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
             </Routes>
         </Router>
     }

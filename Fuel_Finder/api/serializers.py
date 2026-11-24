@@ -27,6 +27,11 @@ class SubmitReportSerializer(serializers.ModelSerializer):
         model = Reports
         fields = ('fuel_type', 'price_paid', 'station')
 
+class OverseeReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Oversees
+        fields = ['report_no']
+
 
 
 class LoginSerializer(serializers.ModelSerializer):
