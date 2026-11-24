@@ -7,4 +7,7 @@ urlpatterns = [
     path('acount-creation', index),
     path('login', index),
     path('submit', index),
+
+    path('admin/users', index),
+    path('admin/ban/<str:username>', index),
 ]

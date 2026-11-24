@@ -1,6 +1,7 @@
 import React, { Component } from "react";
 import SubmitPage from './SubmitPage';
 import LoginPage from './LoginPage';
+import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
 
 import {
@@ -10,6 +11,7 @@ import {
     Link,
     Navigate,
 } from "react-router-dom";
+import ManageUsersPage from "./ManageUsersPage";
 
 export default class HomePage extends Component {
     constructor(props) {
@@ -23,6 +25,9 @@ export default class HomePage extends Component {
                 <Route path='/submit' Component={SubmitPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
                 <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+
+                <Route path='/admin/users' Component={ManageUsersPage}> </Route>
+                <Route path='/admin/ban/:username' Component={BanPage}> </Route>
             </Routes>
         </Router>
     }
