@@ -118,12 +118,12 @@ class LoginView(APIView):
 
         # Find a user with this username and password ( if it fails return with error code 403)
         try:
-            user = User.objects.raw("SELECT * FROM USER WHERE username = %s AND %s", [username, password])[0]
+            user = User.objects.raw("SELECT * FROM USER WHERE username = %s AND password_hash = %s", [username, password])[0]
         except IndexError:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+            return Response("Invalid Username or Password", status=status.HTTP_403_FORBIDDEN)
 
 
-        # Insert Upgrading regular users to verified users here <<<
+        # Insert Upgrading regular users to verified users here <<< TODO
 
         user.session_id = self.request.session.session_key
         user.save(update_fields=['session_id'])

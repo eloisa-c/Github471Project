@@ -1,5 +1,6 @@
 import React, { Component } from "react";
 import SubmitPage from './SubmitPage';
+import LoginPage from './LoginPage';
 
 import {
     BrowserRouter as Router,
@@ -18,7 +19,8 @@ export default class HomePage extends Component {
         return <Router>
             <Routes>
                 <Route exact path='/' element='Temp Home Page'></Route>
-                <Route path='/submit' Component={SubmitPage}> </Route>
+                <Route path='/submit' Component={SubmitPage}></Route>
+                <Route path='/login' Component={LoginPage}> </Route>
             </Routes>
         </Router>
     }
