@@ -373,7 +373,47 @@ class CreateCommentView(APIView):
 
         return Response(status=status.HTTP_200_OK)
 
-        
+class CommentView(APIView):
+    serializer_class = CommentSerializer
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+        comments = Comments.objects.raw("SELECT * FROM COMMENTS WHERE comment_id NOT IN (Select comment_id FROM MODERATES WHERE remove_verdict = 1)")
+
+        data = []
+        for comment in comments:
+            commentinfo = CommentSerializer(comment).data
+            data.append(commentinfo)
+        return Response(data, status=status.HTTP_200_OK)
+
+class ModerateCommentView(APIView):
+    serializer_class = ModertateCommentSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
+            return Response("invalid request", status=status.HTTP_403_FORBIDDEN)
+            
+        # Check to see if the user is logged in and if they are an Admin 
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if requesting_user == None:
+            return Response("You must be an admin to do this", status=status.HTTP_403_FORBIDDEN)
+
+        # Grab comment
+        comment_id = serializer.data.get('comment')
+        try:
+            comment = Comments.objects.raw("SELECT * FROM COMMENTS WHERE comment_id = %s", [comment_id])[0]
+        except IndexError:
+            return Response("Invalid comment_id", status=status.HTTP_404_NOT_FOUND)
+
+        moderate = Moderates(username=requesting_user, comment=comment, remove_verdict=True, reason="")
+        moderate.save()
+
+
+        return Response("Comment Removed", status=status.HTTP_200_OK)
 
 class BanView(APIView):
     serializer_class = BanSerializer

@@ -5,6 +5,7 @@ import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
 import ManageUsersPage from './ManageUsersPage';
 import OverseeReportsPage from "./OverseeReportsPage";
+import ModerateCommentsPage from "./ModerateCommentsPage";
 import {
     BrowserRouter as Router,
     Routes,
@@ -31,6 +32,7 @@ export default class HomePage extends Component {
                 <Route path='/admin/ban/:username' Component={BanPage}> </Route>
 
                 <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
+                <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
             </Routes>
         </Router>
     }
