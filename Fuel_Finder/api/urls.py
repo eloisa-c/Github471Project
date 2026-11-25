@@ -5,7 +5,10 @@ urlpatterns = [
     path('regions', RegionView.as_view()),
 
     path('users', UserView.as_view()),
+    path('get-user', GetUserView.as_view()),
     path('new-user', CreateUserView.as_view()),
+
+    path('ban', BanView.as_view()),
 
     path('all-reports', ReportView.as_view()),
     path('new-report', SubmitReportView.as_view()),
@@ -19,5 +22,11 @@ urlpatterns = [
     path('promote-verified', PromoteToVerifiedView.as_view()),
     path('promote-admin', PromoteToAdminView.as_view()),
 
-    path('new-comment', CreateCommentView.as_view())
+    path('new-comment', CreateCommentView.as_view()),
+    path('all-comments', CommentView.as_view()),
+    path('moderate-comment', ModerateCommentView.as_view()),
+
+
+    path('reports', ReportView.as_view()),
+    path('remove-report', OverseeReport.as_view()),
 ]

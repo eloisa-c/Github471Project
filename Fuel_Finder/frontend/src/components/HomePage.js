@@ -1,10 +1,14 @@
 import React, { Component } from "react";
 import SubmitPage from './SubmitPage';
 import LoginPage from './LoginPage';
+import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 
+import ManageUsersPage from './ManageUsersPage';
+import OverseeReportsPage from "./OverseeReportsPage";
+import ModerateCommentsPage from "./ModerateCommentsPage";
 import {
     BrowserRouter as Router,
     Routes,
@@ -12,6 +16,7 @@ import {
     Link,
     Navigate,
 } from "react-router-dom";
+
 
 export default class HomePage extends Component {
     constructor(props) {
@@ -45,6 +50,12 @@ export default class HomePage extends Component {
                 <Route path='/submit' Component={SubmitPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
                 <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+
+                <Route path='/admin/users' Component={ManageUsersPage}> </Route>
+                <Route path='/admin/ban/:username' Component={BanPage}> </Route>
+
+                <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
+                <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
             </Routes>
         </Router>
 

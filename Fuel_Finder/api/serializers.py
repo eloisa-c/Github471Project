@@ -4,12 +4,17 @@ from .models import *
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('username', 'password_hash', 'join_date', 'region_code', 'session_id')
+        fields = ('username', 'join_date', 'region_code')
 
 class CreateUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ('username', 'password_hash', 'region_code')
+
+class BanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Bans
+        fields = ('username', 'reason')
 
 
 class ReportSerializer(serializers.ModelSerializer):
@@ -21,6 +26,11 @@ class SubmitReportSerializer(serializers.ModelSerializer):
     class Meta:
         model = Reports
         fields = ('fuel_type', 'price_paid', 'station')
+
+class OverseeReportSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Oversees
+        fields = ['report_no']
 
 
 
@@ -58,16 +68,21 @@ class PromoteToAdminSerializer(serializers.ModelSerializer):
         fields = ['username', 'salary']
 
 
-class PromoteToAdminSerializer(serializers.ModelSerializer):
+class CommentSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Admin
-        fields = ['username', 'salary']
-
+        model = Comments
+        fields = ['comment_id', 'content', 'station', 'comment_date', 'username']
 
 class CreateCommentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comments
         fields = ['content', 'station']
+
+class ModertateCommentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Moderates
+        fields = ['comment']
+
 
 
 
@@ -75,3 +90,11 @@ class RegionSerializer(serializers.ModelSerializer):
     class Meta:
         model = Region
         fields = ['region_code']
+
+
+
+
+class BansSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Region
+        fields = ['username', 'reason']

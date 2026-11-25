@@ -16,9 +16,54 @@ class RegionView(generics.ListAPIView):
     queryset = Region.objects.all()
     serializer_class = RegionSerializer
 
-class UserView(generics.ListAPIView):
-    queryset = User.objects.all()
+class GetUserView(APIView):
     serializer_class = UserSerializer
+    lookup_url_kwarg = 'username'
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+
+        selected_user = request.GET.get(self.lookup_url_kwarg)
+
+        try:
+            user = User.objects.raw("SELECT * FROM USER WHERE username = %s", [selected_user])[0]
+        except IndexError:
+            return Response("Invalid User: " + str(selected_user), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(UserSerializer(user).data, status=status.HTTP_200_OK)
+
+class UserView(APIView):
+    serializer_class = UserSerializer
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+        users = User.objects.raw("""
+            SELECT * FROM USER 
+            LEFT JOIN (SELECT username as admin_name FROM ADMIN) as a ON username = admin_name
+            LEFT JOIN (SELECT username as verified_name FROM VERIFIED) as v ON username = verified_name
+            WHERE username NOT IN (Select username FROM BANS)
+            """)
+
+        data = []
+        for user in users:
+            userinfo = UserSerializer(user).data
+            userinfo["admin"] = False
+            userinfo["verified"] = False
+
+            if user.admin_name != None:
+                userinfo["admin"] = True
+            if user.verified_name != None:
+                userinfo["verified"] = True
+
+            data.append(userinfo)
+
+        return Response(data, status=status.HTTP_200_OK)
 
 
 class CreateUserView(APIView):
@@ -57,9 +102,21 @@ class CreateUserView(APIView):
 
 
         
-class ReportView(generics.ListAPIView):
-    queryset = Reports.objects.all()
+class ReportView(APIView):
     serializer_class = ReportSerializer
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+        reports = Reports.objects.raw("SELECT * FROM REPORTS WHERE report_no NOT IN (Select report_no FROM OVERSEES WHERE remove_verdict = 1)")
+
+        data = []
+        for report in reports:
+            reportinfo = ReportSerializer(report).data
+            data.append(reportinfo)
+        return Response(data, status=status.HTTP_200_OK)
                 
 class SubmitReportView(APIView):
     serializer_class = SubmitReportSerializer
@@ -99,6 +156,35 @@ class SubmitReportView(APIView):
 
         
         return Response(status=status.HTTP_201_CREATED)
+
+class OverseeReport(APIView):
+    serializer_class = OverseeReportSerializer
+
+    def post(self, request, format=None):
+
+        # get the user attached to the session (if there is not one respond with a 404_not_found)
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("User Lacks Permision", status=status.HTTP_404_NOT_FOUND)
+
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid():
+            return Response("Report has already been overseen", status=status.HTTP_400_BAD_REQUEST)
+
+        report_no = serializer.data.get('report_no')
+        try:
+            report = Reports.objects.raw("SELECT * FROM REPORTS WHERE report_no = %s", [report_no])[0]
+        except IndexError:
+            return Response("Invalid Report#: " + str(report_no), status=status.HTTP_404_NOT_FOUND)
+
+        oversee_thing = Oversees(username=requesting_user, report_no=report, remove_verdict=True, reason="")
+        oversee_thing.save()
+
+
+        return Response("Report Removed", status=status.HTTP_200_OK)
+
+
+
 
         
 class LoginView(APIView):
@@ -203,23 +289,24 @@ class PromoteToVerifiedView(APIView):
 
     def post(self, request, format=None):
         serializer = self.serializer_class(data=request.data)
-        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
-            return Response(status=status.HTTP_403_FORBIDDEN)
 
         # Check for admin perms (Throw 403 if not)
         requesting_user =  checkForAdminPerms(self.request.session.session_key)
         if requesting_user == None:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+            return Response("Lack of permmision", status=status.HTTP_403_FORBIDDEN)
+
+        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
+            return Response("User Is already been Promoted", status=status.HTTP_403_FORBIDDEN)
 
         try:
             username = User.objects.raw("SELECT * FROM USER WHERE username = %s", [serializer.data.get('username')])[0]
         except IndexError:
-            return Response(status=status.HTTP_404_NOT_FOUND)
+            return Response("User does not exist", status=status.HTTP_404_NOT_FOUND)
 
         verified_guy = Verified(username=username, no_of_people_helped=0, no_of_reports_made=0)
         verified_guy.save()
 
-        return Response(status=status.HTTP_200_OK)
+        return Response("Promoted", status=status.HTTP_200_OK)
 
 
 
@@ -229,14 +316,14 @@ class PromoteToAdminView(APIView):
 
     def post(self, request, format=None):
         serializer = self.serializer_class(data=request.data)
-        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
-            return Response(status=status.HTTP_403_FORBIDDEN)
 
         # Check for admin perms (Throw 403 if not)
         requesting_user =  checkForAdminPerms(self.request.session.session_key)
         if requesting_user == None:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+            return Response("Lack of permmision", status=status.HTTP_403_FORBIDDEN)
 
+        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
+            return Response("User Is already been Promoted", status=status.HTTP_403_FORBIDDEN)
         
         salary = serializer.data.get('salary')
         try:
@@ -248,7 +335,7 @@ class PromoteToAdminView(APIView):
         admin_guy = Admin(username=username, salary=salary)
         admin_guy.save()
 
-        return Response(status=status.HTTP_200_OK)
+        return Response("Promoted", status=status.HTTP_200_OK)
 
 
 class CreateCommentView(APIView):
@@ -286,7 +373,86 @@ class CreateCommentView(APIView):
 
         return Response(status=status.HTTP_200_OK)
 
+class CommentView(APIView):
+    serializer_class = CommentSerializer
+
+    def get(self, request, format=None):
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
+
+        comments = Comments.objects.raw("SELECT * FROM COMMENTS WHERE comment_id NOT IN (Select comment_id FROM MODERATES WHERE remove_verdict = 1)")
+
+        data = []
+        for comment in comments:
+            commentinfo = CommentSerializer(comment).data
+            data.append(commentinfo)
+        return Response(data, status=status.HTTP_200_OK)
+
+class ModerateCommentView(APIView):
+    serializer_class = ModertateCommentSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid(): # Check if the requested user for promotion is already promoted aka can this be added to the table
+            return Response("invalid request", status=status.HTTP_403_FORBIDDEN)
+            
+        # Check to see if the user is logged in and if they are an Admin 
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if requesting_user == None:
+            return Response("You must be an admin to do this", status=status.HTTP_403_FORBIDDEN)
+
+        # Grab comment
+        comment_id = serializer.data.get('comment')
+        try:
+            comment = Comments.objects.raw("SELECT * FROM COMMENTS WHERE comment_id = %s", [comment_id])[0]
+        except IndexError:
+            return Response("Invalid comment_id", status=status.HTTP_404_NOT_FOUND)
+
+        moderate = Moderates(username=requesting_user, comment=comment, remove_verdict=True, reason="")
+        moderate.save()
+
+
+        return Response("Comment Removed", status=status.HTTP_200_OK)
+
+class BanView(APIView):
+    serializer_class = BanSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        requesting_user = checkForAdminPerms(self.request.session.session_key)
+        if (requesting_user == None):
+            return Response("You Lack the permmisions to do this", status=status.HTTP_403_FORBIDDEN)
+
+        if not serializer.is_valid(): # user is already banned
+            return Response("User is already banned", status=status.HTTP_403_FORBIDDEN)
+
+        # Get banned user
+        try:
+            banned_user = User.objects.raw("SELECT * FROM USER WHERE username = %s", [serializer.data.get('username')])[0]
+        except IndexError:
+            return Response("Invalid User: " + str(ban_target), status=status.HTTP_404_NOT_FOUND)
+
+
+        # Get Admin user
+        try:
+            admin = Admin.objects.raw("SELECT * FROM ADMIN WHERE username = %s", [requesting_user.username])[0]
+        except IndexError:
+            return Response("Invalid Admin: " + str(requesting_user.username), status=status.HTTP_404_NOT_FOUND)
+
+ 
+
+        reason = serializer.data.get('reason')
+        ban = Bans(username=banned_user, reason=reason, ban_date=datetime.datetime.now(), moderator=admin)
+        ban.save()
+
         
+        return Response(banned_user.username + " has been banned", status=status.HTTP_200_OK)
+        
+
+
+        
+
 
 
 class GetGasPricesView(APIView): 
@@ -303,6 +469,9 @@ class GetGasPricesView(APIView):
 
 
 def getUserFromSession(sessionID):
+    # TODO Check if user is banned id so return None:
+
+
     # get the user attached to the session (if there is not one respond with a 404_not_found)
     try:
         return User.objects.raw("SELECT * FROM USER WHERE session_id = %s", [sessionID])[0]
@@ -338,7 +507,7 @@ def checkForVerifiedPerms(sessionID):
     return user
 
 
-def updateStationPrice(station_id): # TODO add some sort of date contraint on whats considered for the avg price
+def updateStationPrice(station_id): # TODO add some sort of date contraint on whats considered for the avg price ALSO exclude reports that have been overseen with a remove verdict of true
     Regular_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'REGULAR' GROUP BY station_id", [station_id])[0]
     Premium_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'PREMIUM_GAS' GROUP BY station_id", [station_id])[0]
     diesel_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'DIESEL' GROUP BY station_id", [station_id])[0]
