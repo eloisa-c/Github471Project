@@ -72,6 +72,13 @@ export default function LoginPage(props) {
                     Login
                 </Button>
             </Grid>
+            
+            {/* "Back to Homepage" button */}
+            <Grid item xs={12} align="center">
+                <Button variant="outlined" component={Link} to="/">
+                    Back to Homepage
+                </Button>
+            </Grid>
             <Grid item xs={12} align="center">
                 <p>{error_msg}</p>
             </Grid>

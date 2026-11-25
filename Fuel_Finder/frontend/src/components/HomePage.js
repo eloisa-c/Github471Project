@@ -5,6 +5,7 @@ import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
 
 import ManageUsersPage from './ManageUsersPage';
 import OverseeReportsPage from "./OverseeReportsPage";
@@ -34,10 +35,17 @@ export default class HomePage extends Component {
                                     flexDirection: "column",
                                     alignItems: "center",
                                     justifyContent: "center",
-                                    gap: 2,
+                                    gap: 4,
+                                    py: 4,
                                 }}
                             >
-                                <div>Temp Home Page</div>
+                                <Typography
+                                    variant="h3"
+                                    component="h1"
+                                    sx={{ color: "green", fontWeight: "bold" }}
+                                >
+                                    FuelFinder Home
+                                </Typography>
                                 <Button
                                     variant="contained"
                                     component={Link}
