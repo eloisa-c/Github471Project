@@ -42,7 +42,7 @@ export default class HomePage extends Component {
                                 <Typography
                                     variant="h3"
                                     component="h1"
-                                    sx={{ color: "green", fontWeight: "bold" }}
+                                    sx={{ color:"secondary", fontWeight: "bold" }}
                                 >
                                     FuelFinder Home
                                 </Typography>

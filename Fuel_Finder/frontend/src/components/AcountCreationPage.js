@@ -38,7 +38,7 @@ export default function LoginPage(props) {
             setError_msg(data);
         }
         else {
-            // on sucsess return to homepage
+            // on success return to homepage
             navigate('/');
         }
 
@@ -104,7 +104,7 @@ export default function LoginPage(props) {
             </Grid>
 
             <Grid item xs={12} align="center">
-                <Button color="primary" variant="contained" onClick={(e) => navigate("/")}>
+                <Button color="primary" variant="contained" onClick={(e) => navigate("/login")}>
                     Cancel
                 </Button>
                 <Button color="secondary" variant="contained" onClick={handleCreateButtonPressed}>

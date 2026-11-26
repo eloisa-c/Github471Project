@@ -73,6 +73,17 @@ export default function LoginPage(props) {
                 </Button>
             </Grid>
             
+            <Grid item xs={12} align="center">
+                <Typography variant="body2">
+                    Don't have an account? Sign up here:
+                </Typography>
+                <Box sx={{ mt: 1 }}>
+                    <Button variant="outlined" color="secondary" component={Link} to="/acount-creation">
+                        Sign Up
+                    </Button>
+                </Box>
+            </Grid>
+
             {/* "Back to Homepage" button */}
             <Grid item xs={12} align="center">
                 <Button variant="outlined" component={Link} to="/">
