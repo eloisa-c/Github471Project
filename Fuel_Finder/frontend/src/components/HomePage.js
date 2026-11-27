@@ -3,6 +3,7 @@ import SubmitPage from './SubmitPage';
 import LoginPage from './LoginPage';
 import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
+import CreateReport from './CreateReport';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -46,13 +47,6 @@ export default class HomePage extends Component {
                                 >
                                     FuelFinder Home
                                 </Typography>
-                                <Button
-                                    variant="contained"
-                                    component={Link}
-                                    to="/login"
-                                >
-                                    Login
-                                </Button>
                             </Box>
                         }></Route>
                 <Route path='/submit' Component={SubmitPage}></Route>
@@ -64,6 +58,8 @@ export default class HomePage extends Component {
 
                 <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
                 <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
+
+                <Route path='/verified/report-creation' Component={CreateReport} />
             </Routes>
         </Router>
 

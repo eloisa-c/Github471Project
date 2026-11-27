@@ -8,6 +8,8 @@ urlpatterns = [
     path('login', index),
     path('submit', index),
 
+    path('verified/report-creation', index),
+
     path('admin/users', index),
     path('admin/ban/<str:username>', index),
     path('admin/reports', index),
