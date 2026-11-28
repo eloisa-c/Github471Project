@@ -23,9 +23,26 @@ import {
 export default class HomePage extends Component {
     constructor(props) {
         super(props);
+        this.state = {
+            isVerified: false,
+        };
+    }
+
+    componentDidMount() {
+        fetch("/api/verified-status", {
+            credentials: "include",
+        })
+            .then((res) => (res.ok ? res.json() : { verified: false }))
+            .then((data) => {
+                this.setState({ isVerified: Boolean(data.verified) });
+            })
+            .catch(() => {
+                this.setState({ isVerified: false });
+            });
     }
 
     render () {
+        const { isVerified } = this.state;
         return <Router>
             <Routes>
                 <Route exact path='/' element={
@@ -47,6 +64,17 @@ export default class HomePage extends Component {
                                 >
                                     FuelFinder Home
                                 </Typography>
+
+                                {isVerified && (
+                                    <Button
+                                        variant="contained"
+                                        color="secondary"
+                                        component={Link}
+                                        to="/verified/report-creation"
+                                    >
+                                        Create Report
+                                    </Button>
+                                )}
                             </Box>
                         }></Route>
                 <Route path='/submit' Component={SubmitPage}></Route>

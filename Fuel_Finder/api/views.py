@@ -448,11 +448,8 @@ class BanView(APIView):
 
         
         return Response(banned_user.username + " has been banned", status=status.HTTP_200_OK)
-        
 
-
-        
-
+    
 
 
 class GetGasPricesView(APIView): 
@@ -460,6 +457,18 @@ class GetGasPricesView(APIView):
 
     def post(self, request, format=None): # TODO
         "SELECT * FROM FUEL_STATION"
+
+
+class VerifiedStatusView(APIView):
+    def get(self, request, format=None):
+        session_key = request.session.session_key
+        user = checkForVerifiedPerms(session_key) if session_key else None
+        if user is None:
+            return Response({"verified": False}, status=status.HTTP_200_OK)
+        return Response(
+            {"verified": True, "username": user.username},
+            status=status.HTTP_200_OK,
+        )
 
 
 
@@ -500,7 +509,7 @@ def checkForVerifiedPerms(sessionID):
     try:
         Verified.objects.raw("SELECT * FROM VERIFIED WHERE username = %s", [user.username])[0]
     except IndexError:
-        # TODO Check if user is eligable to become verified 
+        # TODO Check if user is eligible to become verified 
 
         return None
 
