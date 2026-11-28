@@ -33,8 +33,7 @@ export default function CreateReport() {
             }),
         };
 
-        // Replace '/api/submit-report' with the exact URL in api/urls.py for SubmitReportView
-        const response = await fetch('/api/submit-report', requestOptions);
+        const response = await fetch('/api/new-report', requestOptions);
 
         if (response.status === 201) {
             navigate('/');
