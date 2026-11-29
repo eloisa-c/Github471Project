@@ -198,6 +198,11 @@ class LoginView(APIView):
 
         serializer = self.serializer_class(data=request.data)
         serializer.is_valid()
+
+        # if user is already loged in prevent them from logging in twice
+        user = getUserFromSession(self.request.session.session_key)
+        if user != None:
+            return Response("You are already logged in", status=status.HTTP_403_FORBIDDEN)
         
 
         username = serializer.data.get('username')
@@ -220,6 +225,19 @@ class LoginView(APIView):
         
 
         return Response("Login Completed", status=status.HTTP_202_ACCEPTED)
+
+
+class LogoutView(APIView):
+
+    def post(self, request, format=None):
+        user = getUserFromSession(self.request.session.session_key)
+        if user == None:
+            return Response("User Not Logged in", status=status.HTTP_403_FORBIDDEN)
+
+        user.session_id = None
+        user.save(update_fields=['session_id'])
+
+        return Response("Logout Completed", status=status.HTTP_200_OK)
 
 
 class StationView(generics.ListAPIView):

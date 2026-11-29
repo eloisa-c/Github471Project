@@ -14,6 +14,7 @@ urlpatterns = [
     path('new-report', SubmitReportView.as_view()),
 
     path('login', LoginView.as_view()),
+    path('logout', LogoutView.as_view()),
 
     path('stations', StationView.as_view()),
     path('new-station', CreateStationView.as_view()),
