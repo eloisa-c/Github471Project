@@ -268,6 +268,18 @@ class StationsInUserRegionView(APIView):
 
         return Response(data, status=status.HTTP_200_OK)
 
+class GetStationView(APIView):
+    lookup_url_kwarg = 'station_id'
+
+    def get(self, request, format=None):
+        station_id = request.GET.get(self.lookup_url_kwarg)
+
+        try:
+            station = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE station_id = %s", [station_id])[0]
+        except IndexError:
+            return Response("Invalid Station ID: " + str(station_id), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(StationSerializer(station).data, status=status.HTTP_200_OK)
 
 class StationView(generics.ListAPIView):
     queryset = FuelStation.objects.all()
@@ -419,6 +431,19 @@ class CreateCommentView(APIView):
         comment.save()
 
         return Response(status=status.HTTP_200_OK)
+
+class StationCommentView(APIView):
+    lookup_url_kwarg = 'station_id'
+
+    def get(self, request, format=None):
+        station_id = request.GET.get(self.lookup_url_kwarg)
+        comments = Comments.objects.raw("SELECT * FROM COMMENTS WHERE station_id = %s AND comment_id NOT IN (Select comment_id FROM MODERATES WHERE remove_verdict = 1)", [station_id])
+
+        data = []
+        for comment in comments:
+            commentinfo = CommentSerializer(comment).data
+            data.append(commentinfo)
+        return Response(data, status=status.HTTP_200_OK)
 
 class CommentView(APIView):
     serializer_class = CommentSerializer

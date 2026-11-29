@@ -48,48 +48,7 @@ export default class HomePage extends Component {
         const { isVerified } = this.state;
         return <Router>
             <Routes>
-                <Route exact path='/' element={
-                            <Box
-                                sx={{
-                                    minHeight: "100vh",
-                                    display: "flex",
-                                    flexDirection: "column",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    gap: 4,
-                                    py: 4,
-                                }}
-                            >
-                                <Typography
-                                    variant="h3"
-                                    component="h1"
-                                    sx={{ color:"secondary", fontWeight: "bold" }}
-                                >
-                                    FuelFinder Home
-                                </Typography>
-
-                                {isVerified && (
-                                    <Box sx={{ display: "flex", gap: 2 }}>
-                                        <Button
-                                            variant="contained"
-                                            color="secondary"
-                                            component={Link}
-                                            to="/verified/report-creation"
-                                        >
-                                            Create Report
-                                        </Button>
-                                        <Button
-                                            variant="contained"
-                                            color="secondary"
-                                            component={Link}
-                                            to="/verified/comment-creation"
-                                        >
-                                            Create Comment
-                                        </Button>
-                                    </Box>
-                                )}
-                            </Box>
-                        }></Route>
+                <Route exact path='/'  Component={StationsPage}></Route>
                 <Route path='/submit' Component={SubmitPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
                 <Route path='/acount-creation' Component={AcountCreationPage}> </Route>

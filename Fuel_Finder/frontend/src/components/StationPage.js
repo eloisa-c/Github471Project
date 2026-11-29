@@ -26,6 +26,8 @@ export default function StationPage() {
     const[allComments, setAllComments] = useState([]);
     const station_id = useMatch("/station/:station_id").params.station_id;
     const navigate = useNavigate();
+    const[error_msg, setError_msg] = useState('');
+
     
 
     const[diesel, setDiesel] = useState("");
@@ -176,7 +178,8 @@ export default function StationPage() {
                 </List>
             </Grid>
 
-        
+            {error_msg}
         </Grid>
+        
     )
 }

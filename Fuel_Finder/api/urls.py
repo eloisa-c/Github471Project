@@ -18,7 +18,7 @@ urlpatterns = [
 
     path('stations', StationView.as_view()),
     path('stations-in-region', StationsInUserRegionView.as_view()), 
-    path('get-station', StationView.as_view()),
+    path('get-station', GetStationView.as_view()),
 
     path('new-station', CreateStationView.as_view()),
     path('delete-station', DeleteStationView.as_view()),

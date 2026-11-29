@@ -25,6 +25,8 @@ export default function StationsPage() {
     const[loggedIn, setLoggedIn] = useState(false);
     const[verified, setVerified] = useState(false);
     const[admin, setAdmin] = useState(false);
+    const[error_msg, setError_msg] = useState('');
+    
 
 
     async function handleLogout() {
