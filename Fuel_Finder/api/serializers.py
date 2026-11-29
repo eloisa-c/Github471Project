@@ -98,3 +98,26 @@ class BansSerializer(serializers.ModelSerializer):
     class Meta:
         model = Region
         fields = ['username', 'reason']
+
+
+
+class PremiumGasPriceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PremiumGas
+        fields = ['price']
+
+
+class DieselPriceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Diesel
+        fields = ['price']
+
+class EvChargePriceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = EvStation
+        fields = ['price']
+
+class RegularGasPriceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RegularGas
+        fields = ['price']
