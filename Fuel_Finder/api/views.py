@@ -538,7 +538,7 @@ class GetEVChargePricesView(APIView):
         else:
             results = EvStation.objects.raw("SELECT * FROM EV_STATION WHERE price IS NOT NULL ORDER BY price ASC")
 
-        data = [EvChargePriceSerializer(row) for row in results]
+        data = [EvChargePriceSerializer(row).data for row in results]
 
         if station_id is not None and len(data) == 0:
             return Response("Ev station not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)
@@ -559,7 +559,7 @@ class GetDieselPricesView(APIView):
         else:
             results = Diesel.objects.raw("SELECT * FROM DIESEL price IS NOT NULL ORDER BY price ASC")
 
-        data = [DieselPriceSerializer(row) for row in results]
+        data = [DieselPriceSerializer(row).data for row in results]
 
         if station_id is not None and len(data) == 0:
             return Response("Diesel not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)

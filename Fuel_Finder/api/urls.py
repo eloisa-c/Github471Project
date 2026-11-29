@@ -32,4 +32,10 @@ urlpatterns = [
 
     path('reports', ReportView.as_view()),
     path('remove-report', OverseeReport.as_view()),
+
+    #fuel price paths
+    path('regular-prices', GetRegularGasPricesView.as_view()),
+    path('premium-prices', GetPremiumGasPricesView.as_view()),
+    path('diesel-prices', GetDieselPricesView.as_view()),
+    path('ev-prices', GetEVChargePricesView.as_view())
 ]
