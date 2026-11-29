@@ -12,6 +12,8 @@ import Typography from '@mui/material/Typography';
 import ManageUsersPage from './ManageUsersPage';
 import OverseeReportsPage from "./OverseeReportsPage";
 import ModerateCommentsPage from "./ModerateCommentsPage";
+import StationsPage from "./StationsPage"
+import StationPage from "./StationPage"
 import {
     BrowserRouter as Router,
     Routes,
@@ -91,6 +93,9 @@ export default class HomePage extends Component {
                 <Route path='/submit' Component={SubmitPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
                 <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+                <Route path='/stations' Component={StationsPage}> </Route>
+                <Route path='/station/:station_id' Component={StationPage}> </Route>
+
 
                 <Route path='/admin/users' Component={ManageUsersPage}> </Route>
                 <Route path='/admin/ban/:username' Component={BanPage}> </Route>

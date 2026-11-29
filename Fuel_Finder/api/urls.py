@@ -17,6 +17,9 @@ urlpatterns = [
     path('logout', LogoutView.as_view()),
 
     path('stations', StationView.as_view()),
+    path('stations-in-region', StationsInUserRegionView.as_view()), 
+    path('get-station', GetStationView.as_view()),
+
     path('new-station', CreateStationView.as_view()),
     path('delete-station', DeleteStationView.as_view()),
 
@@ -28,6 +31,7 @@ urlpatterns = [
     path('new-comment', CreateCommentView.as_view()),
     path('all-comments', CommentView.as_view()),
     path('moderate-comment', ModerateCommentView.as_view()),
+    path('station-comments', StationCommentView.as_view()),
 
 
     path('reports', ReportView.as_view()),

@@ -87,17 +87,17 @@ export default function ModerateCommentsPage() {
                         p: 2,
                         border: '1px solid grey',
                         display: 'flex',
-                        alignItems: 'flex-start',   // button stays at the top as the row grows
+                        alignItems: 'flex-start',  
                         gap: 2,
                     }}
                 >
                     <Typography
                         variant="body1"
                         sx={{
-                            flex: 1,                    // take all remaining width
-                            minWidth: 0,                // lets a flex child shrink so it can wrap
-                            whiteSpace: 'pre-wrap',     // wrap, and keep line breaks the user typed
-                            overflowWrap: 'anywhere',   // break long unbroken strings too
+                            flex: 1,                  
+                            minWidth: 0,               
+                            whiteSpace: 'pre-wrap',     
+                            overflowWrap: 'anywhere',   
                         }}
                     >
                         {c.content}

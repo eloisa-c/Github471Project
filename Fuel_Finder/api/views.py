@@ -240,6 +240,37 @@ class LogoutView(APIView):
         return Response("Logout Completed", status=status.HTTP_200_OK)
 
 
+class StationsInUserRegionView(APIView): 
+
+    def get(self, request, format=None):
+        user = getUserFromSession(self.request.session.session_key)
+
+        if user == None:
+            stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION")
+        else:
+            stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE region_code = %s", [user.region_code.region_code])
+
+        data = []
+        for station in stations:
+            data.append(StationSerializer(station).data)
+
+        return Response(data, status=status.HTTP_200_OK)
+
+class GetStationView(APIView):
+    lookup_url_kwarg = 'station_id'
+
+    def get(self, request, format=None):
+        station_id = request.GET.get(self.lookup_url_kwarg)
+
+        try:
+            station = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE station_id = %s", [station_id])[0]
+        except IndexError:
+            return Response("Invalid Station ID: " + str(station_id), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(StationSerializer(station).data, status=status.HTTP_200_OK)
+            
+
+
 class StationView(generics.ListAPIView):
     queryset = FuelStation.objects.all()
     serializer_class = StationSerializer
@@ -400,6 +431,19 @@ class CommentView(APIView):
             return Response("You Lack the permmisions to see this page", status=status.HTTP_403_FORBIDDEN)
 
         comments = Comments.objects.raw("SELECT * FROM COMMENTS WHERE comment_id NOT IN (Select comment_id FROM MODERATES WHERE remove_verdict = 1)")
+
+        data = []
+        for comment in comments:
+            commentinfo = CommentSerializer(comment).data
+            data.append(commentinfo)
+        return Response(data, status=status.HTTP_200_OK)
+
+class StationCommentView(APIView):
+    lookup_url_kwarg = 'station_id'
+
+    def get(self, request, format=None):
+        station_id = request.GET.get(self.lookup_url_kwarg)
+        comments = Comments.objects.raw("SELECT * FROM COMMENTS WHERE station_id = %s AND comment_id NOT IN (Select comment_id FROM MODERATES WHERE remove_verdict = 1)", [station_id])
 
         data = []
         for comment in comments:
