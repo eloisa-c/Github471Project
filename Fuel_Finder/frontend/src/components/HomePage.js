@@ -4,6 +4,7 @@ import LoginPage from './LoginPage';
 import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
 import CreateReport from './CreateReport';
+import CreateComment from './CreateComment';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -66,14 +67,24 @@ export default class HomePage extends Component {
                                 </Typography>
 
                                 {isVerified && (
-                                    <Button
-                                        variant="contained"
-                                        color="secondary"
-                                        component={Link}
-                                        to="/verified/report-creation"
-                                    >
-                                        Create Report
-                                    </Button>
+                                    <Box sx={{ display: "flex", gap: 2 }}>
+                                        <Button
+                                            variant="contained"
+                                            color="secondary"
+                                            component={Link}
+                                            to="/verified/report-creation"
+                                        >
+                                            Create Report
+                                        </Button>
+                                        <Button
+                                            variant="contained"
+                                            color="secondary"
+                                            component={Link}
+                                            to="/verified/comment-creation"
+                                        >
+                                            Create Comment
+                                        </Button>
+                                    </Box>
                                 )}
                             </Box>
                         }></Route>
@@ -88,6 +99,7 @@ export default class HomePage extends Component {
                 <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
 
                 <Route path='/verified/report-creation' Component={CreateReport} />
+                <Route path='/verified/comment-creation' Component={CreateComment} />
             </Routes>
         </Router>
 
