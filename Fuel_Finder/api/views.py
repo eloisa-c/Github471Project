@@ -229,7 +229,7 @@ class LoginView(APIView):
 
 class LogoutView(APIView):
 
-    def post(self, request, format=None):
+    def get(self, request, format=None):
         user = getUserFromSession(self.request.session.session_key)
         if user == None:
             return Response("User Not Logged in", status=status.HTTP_403_FORBIDDEN)
@@ -527,6 +527,35 @@ class VerifiedStatusView(APIView):
             {"verified": True, "username": user.username},
             status=status.HTTP_200_OK,
         )
+
+class UserPermsView(APIView):
+    def get(self, request, format=None):
+        data = {
+            "LoggedIn" : True, 
+            "Verified" : True,
+            "Admin" : True,
+        }
+
+        user = getUserFromSession(request.session.session_key)
+        if user == None:
+            data["LoggedIn"] = False
+            data["Verified"] = False
+            data["Admin"] = False
+            return Response(data, status=status.HTTP_200_OK)
+
+        try:
+            Verified.objects.raw("SELECT * FROM VERIFIED WHERE username = %s", [user.username])[0]
+        except IndexError:
+            data["Verified"] = False
+
+        try:
+            Admin.objects.raw("SELECT * FROM ADMIN WHERE username = %s", [user.username])[0]
+        except IndexError:
+            data["Admin"] = False
+
+        return Response(data, status=status.HTTP_200_OK)
+
+        
 
     
 

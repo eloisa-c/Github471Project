@@ -5,12 +5,13 @@ import {
     TextField,
     Typography,
 } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Link, useMatch} from "react-router-dom";
 
 export default function CreateComment() {
-    const [station, setStation] = useState("");
+    //const [station, setStation] = useState("");
     const [content, setContent] = useState("");
     const [message, setMessage] = useState("");
+    const station_id = useMatch("verified/comment-creation/:station_id").params.station_id;
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -24,14 +25,13 @@ export default function CreateComment() {
                 },
                 credentials: "include",
                 body: JSON.stringify({
-                    station: Number(station),
+                    station: station_id,
                     content: content,
                 }),
             });
 
             if (response.status === 200) {
                 setMessage("Comment submitted successfully!");
-                setStation("");
                 setContent("");
             } else if (response.status === 404) {
                 setMessage("Station not found.");
@@ -63,14 +63,14 @@ export default function CreateComment() {
                 Create Comment
             </Typography>
 
-            <TextField
+            {/* <TextField
                 label="Station ID"
                 type="number"
                 value={station}
                 onChange={(e) => setStation(e.target.value)}
                 required
                 sx={{ width: 260 }}
-            />
+            /> */}
 
             <TextField
                 label="Comment"

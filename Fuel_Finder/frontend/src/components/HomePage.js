@@ -103,8 +103,8 @@ export default class HomePage extends Component {
                 <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
                 <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
 
-                <Route path='/verified/report-creation' Component={CreateReport} />
-                <Route path='/verified/comment-creation' Component={CreateComment} />
+                <Route path='/verified/report-creation/:station_id' Component={CreateReport} />
+                <Route path='/verified/comment-creation/:station_id' Component={CreateComment} />
             </Routes>
         </Router>
 

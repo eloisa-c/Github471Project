@@ -21,14 +21,44 @@ import { useMatch, matchPath, useLocation } from "react-router-dom";
 
 
 export default function StationPage() {
+    const[perms, setPerms] = useState("");
     const[station, setStation] = useState("");
     const[allComments, setAllComments] = useState([]);
     const station_id = useMatch("/station/:station_id").params.station_id;
+    const navigate = useNavigate();
+    
+
+    const[diesel, setDiesel] = useState("");
+    const[regular, setRegular] = useState("");
+    const[EV, setEV] = useState("");
+    const[Premium, setPremium] = useState("");
 
 
     
     
     useEffect(() => {
+        
+
+        async function loadDiesel() {
+            const requestOptions = {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    station: station_id
+                })
+            };
+
+            const response = await fetch('/api/diesel-prices', requestOptions)
+            if (!response.ok) {
+                setError_msg("Failed to connect to database")
+            }
+            else {
+                setDiesel(await response.json());
+            }
+        }
+    
+
+
         async function loadComments() {
             const response = await fetch('/api/station-comments?station_id=' + station_id)
             if (!response.ok) {
@@ -48,6 +78,19 @@ export default function StationPage() {
                 setStation(await response.json());
             }
         }
+
+        async function getPerms() {
+            const response = await fetch("/api/user-perms")
+            if (!response.ok) {
+                setError_msg("Failed to connect to database")
+            }
+            else {
+                setPerms(await response.json());
+            }
+        }
+
+        
+        getPerms();
         loadStation();
         loadComments();
     }, []);
@@ -61,20 +104,39 @@ export default function StationPage() {
                 {station.location}
             </Grid>
             <Grid item xs={12} align="center"> 
-                Prices here at some point
+                {diesel.price}
             </Grid>
             <Grid item xs={12} align="center"> 
                 Map Here
             </Grid>
 
+            {/* Verified Only */}
+            {perms.Verified && <Grid item xs={12} align="center">
+                <Box
+                    sx={{
+                        
+                        display: "flex",
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 1,
+                    }}
+                >
+                    <Button color="primary" variant="contained" onClick={(e) => navigate("/verified/report-creation/" + station_id)}>
+                        Create Report
+                    </Button>
+
+                    <Button color="primary" variant="contained" onClick={(e) => navigate("/verified/comment-creation/" + station_id)}>
+                        New Comment
+                    </Button>
+                </Box>
+            </Grid>}
+
             <Grid item xs={12} align="center">
                 Comments:
-                <Button color="primary" variant="contained" onClick={(e) => navigate(-1)}>
-                    New Comment
-                </Button>
             </Grid>
 
-            <Grid item xs={12} align="center"> 
+            <Grid item xs={12} align="left"> 
                 <List sx={{
                     width: '100%',
                     bgcolor: 'background.paper',

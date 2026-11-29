@@ -4,7 +4,7 @@ import Grid from '@mui/material/Grid';
 import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useMatch } from "react-router-dom";
 
 const FUEL_TYPES = [
     { value: "REGULAR", label: "Regular" },
@@ -14,10 +14,10 @@ const FUEL_TYPES = [
 ];
 
 export default function CreateReport() {
-    const [stationId, setStationId] = useState('');
     const [fuelType, setFuelType] = useState('REGULAR');
     const [pricePaid, setPricePaid] = useState('');
     const [errorMsg, setErrorMsg] = useState('');
+    const station_id = useMatch("verified/report-creation/:station_id").params.station_id;
     const navigate = useNavigate();
 
     async function handleCreateReportPressed() {
@@ -27,7 +27,7 @@ export default function CreateReport() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                station: stationId,
+                station: station_id,
                 fuel_type: fuelType,
                 price_paid: pricePaid,
             }),
@@ -67,7 +67,7 @@ export default function CreateReport() {
                 </Typography>
             </Grid>
 
-            <Grid item xs={12} align="center">
+            {/* <Grid item xs={12} align="center">
                 <TextField
                     id="station_field"
                     label="Station ID"
@@ -75,7 +75,7 @@ export default function CreateReport() {
                     value={stationId}
                     onChange={(e) => setStationId(e.target.value)}
                 />
-            </Grid>
+            </Grid> */}
 
             <Grid item xs={12} align="center">
                 <TextField

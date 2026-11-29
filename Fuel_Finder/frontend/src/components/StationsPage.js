@@ -20,7 +20,24 @@ import IconButton from '@mui/material/IconButton';
 
 export default function StationsPage() {
     const[allStations, setAllStations] = useState([]);
+    const navigate = useNavigate();
 
+    const[loggedIn, setLoggedIn] = useState(false);
+    const[verified, setVerified] = useState(false);
+    const[admin, setAdmin] = useState(false);
+
+
+    async function handleLogout() {
+            const response = await fetch('/api/logout')
+            if (!response.ok) {
+                setError_msg("Failed to connect to database")
+            }
+            else {
+                setLoggedIn(false)
+                setVerified(false)
+                setAdmin(false)
+            }
+        }
 
     
     
@@ -34,35 +51,113 @@ export default function StationsPage() {
                 setAllStations(await response.json());
             }
         }
+
+        async function getPerms() {
+            const response = await fetch("/api/user-perms")
+            if (!response.ok) {
+                setError_msg("Failed to connect to database")
+            }
+            else {
+                const data = await response.json()
+                setLoggedIn(data.LoggedIn)
+                setVerified(data.Verified)
+                setAdmin(data.Admin)
+            }
+        }
+
+        
+        getPerms();
         loadStations();
     }, []);
 
     return (
-        <List sx={{
-            width: '100%',
-            bgcolor: 'background.paper',
-            position: 'relative',
-            overflow: 'auto',
-            maxHeight: 700, // TODO FIGURE OUT HOW TO SIZE THIS BETTER <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
-            '& ul': { padding: 0 },
-        }}>
-            {allStations.map((c, index) => (
-                <Box component="section" sx={{ p: 2, border: '1px solid grey' }}>
-                <ListItem key={c.name}
-                secondaryAction={
-                    <Box>
-                    
-                    <IconButton edge="end" aria-label="delete" onClick={() => navigate("/admin/ban/" + c.username)}>
-                        <DeleteIcon />
-                    </IconButton>
-                    </Box>}
-                    
-                >
-                    {c.name}
-                    
-                </ListItem>
+        <Grid container direction={'column'} spacing={2} >
+            {/* Login Button */}
+            <Grid item xs={12} align="right"> 
+
+                {admin && <Button color="secondary" variant="contained" align="left" onClick={(e) => navigate("/admin")}>
+                    Admin Pannel
+                </Button>}
+
+                {loggedIn && <Button color="primary" variant="contained" onClick={() => navigate("/account")}>
+                    Account
+                </Button>}
+
+                {!loggedIn && <Button color="secondary" variant="contained" onClick={(e) => navigate("/login")}>
+                    Login
+                </Button>}
+
+                {loggedIn && <Button color="primary" variant="contained" onClick={() => handleLogout()}>
+                    Logout
+                </Button>}
+
+                
+
+                
+            </Grid>
+
+            {/* Title */}
+            <Grid item xs={12} align="center">
+                <Box
+                sx={{
+                    minHeight: "10vh",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 4,
+                    py: 4,
+                }}
+                ><Typography
+                        variant="h3"
+                        component="h1"
+                        sx={{ color:"secondary", fontWeight: "bold" }}
+                    >
+                        FuelFinder
+                    </Typography>
                 </Box>
-            ))}
-        </List>
+            </Grid>
+            
+            {/* Station Container*/}
+            <Grid item xs={12} align="center"> 
+                <Box
+                    sx={{
+                        minHeight: "10vh",
+                        maxWidth: "50%",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: 4,
+                    }}> 
+                    <List sx={{
+                        width: '100%',
+                        bgcolor: 'background.paper',
+                        position: 'relative',
+                        overflow: 'auto',
+                        maxHeight: 700, // TODO FIGURE OUT HOW TO SIZE THIS BETTER <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+                        '& ul': { padding: 0 },
+                    }}>
+                        {allStations.map((c, index) => (
+                            <Box component="section" sx={{ p: 2, border: '1px solid grey' }} onClick={(e) => navigate("/station/"+c.station_id)}>
+                            <ListItem key={c.name}
+                            secondaryAction={
+                                <Box>
+                                
+                                <IconButton edge="end" aria-label="delete" onClick={() => navigate("/admin/ban/" + c.username)}>
+                                    <DeleteIcon />
+                                </IconButton>
+                                </Box>}
+                                
+                            >
+                                {c.name}
+                                
+                            </ListItem>
+                            </Box>
+                        ))}
+                    </List>
+                </Box>
+            </Grid>
+        </Grid>
     )
 }
