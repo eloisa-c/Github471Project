@@ -101,23 +101,9 @@ class BansSerializer(serializers.ModelSerializer):
 
 
 
-class PremiumGasPriceSerializer(serializers.ModelSerializer):
+class FuelPriceSerializer(serializers.ModelSerializer):
     class Meta:
         model = PremiumGas
         fields = ['price']
 
 
-class DieselPriceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Diesel
-        fields = ['price']
-
-class EvChargePriceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = EvStation
-        fields = ['price']
-
-class RegularGasPriceSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = RegularGas
-        fields = ['price']
