@@ -452,11 +452,7 @@ class BanView(APIView):
     
 
 
-class GetGasPricesView(APIView): 
-    serializer_class = PromoteToAdminSerializer
 
-    def post(self, request, format=None): # TODO
-        "SELECT * FROM FUEL_STATION"
 
 
 class VerifiedStatusView(APIView):
@@ -470,10 +466,89 @@ class VerifiedStatusView(APIView):
             status=status.HTTP_200_OK,
         )
 
+    
+
+class GetPremiumGasPricesView(APIView): 
+    serializer_class = PremiumGasPriceSerializer
+
+    def post(self, request, format=None): # TODO
+        station_id = request.GET.get('station')
+
+        if station_id is not None:
+            results = PremiumGas.objects.raw("SELECT * FROM PREMIUM_GAS WHERE station_id = %s AND price IS NOT NULL",
+                                             [station_id])
+        else:
+            results = PremiumGas.objects.raw("SELECT * FROM PREMIUM_GAS WHERE price IS NOT NULL ORDER BY price ASC")
+        data = [PremiumGasPriceSerializer(row).data for row in results]
+
+        if station_id is not None and len(data) == 0:
+            return Response("Premium not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)
+        
+        return Response(data, status=status.HTTP_200_OK)
 
 
 
+class GetRegularGasPricesView(APIView):
+    serializer_class = RegularGasPriceSerializer
 
+    def post(self, request, format=None):
+        station_id = request.GET.get('station')
+
+        if station_id is not None:
+            results = RegularGas.objects.raw("SELECT * FROM REGULAR_GAS WHERE station_id = %s AND price IS NOT NULL",
+                                             [station_id])
+        else:
+            results = RegularGas.objects.raw("SELECT * FROM REGULAR_GAS WHERE price IS NOT NULL ORDER BY price ASC")
+        data = [RegularGasPriceSerializer(row).data for row in results]
+
+        if station_id is not None and len(data) == 0:
+            return Response("Regular not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+
+class GetEVChargePricesView(APIView):
+    serializer_class = EvChargePriceSerializer
+
+    def post(self, request, format=None):
+        station_id = request.GET.get('station')
+
+        if station_id is not None:
+            results = EvStation.objects.raw("SELECT * FROM EV_STATION WHERE station_id = %s AND price IS NOT NULL",
+                                            [station_id])
+        else:
+            results = EvStation.objects.raw("SELECT * FROM EV_STATION WHERE price IS NOT NULL ORDER BY price ASC")
+
+        data = [EvChargePriceSerializer(row) for row in results]
+
+        if station_id is not None and len(data) == 0:
+            return Response("Ev station not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(data, status=status.HTTP_200_OK)
+
+
+class GetDieselPricesView(APIView):
+    serializer_class = DieselPriceSerializer
+
+    def post(self, request, format=None):
+        station_id = request.GET.get('station')
+
+        if station_id is not None:
+            results = Diesel.objects.raw("SELECT * FROM DIESEL WHERE station_id = %s AND price IS NOT NULL",
+                                         [station_id])
+
+        else:
+            results = Diesel.objects.raw("SELECT * FROM DIESEL price IS NOT NULL ORDER BY price ASC")
+
+        data = [DieselPriceSerializer(row) for row in results]
+
+        if station_id is not None and len(data) == 0:
+            return Response("Diesel not offered at station:" + str(station_id), status=status.HTTP_404_NOT_FOUND)
+
+        return Response(data, status=status.HTTP_200_OK)
+
+    
 ### Helper Functions 
 
 
