@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.db import connection
 from rest_framework import generics, status
 from .serializers import *
 from .models import *
@@ -154,6 +155,7 @@ class SubmitReportView(APIView):
         report = Reports(report_no=self.generate_report_no(), fuel_type=fuel_type, price_paid=price_paid, time_of_report=datetime.datetime.now(), station=station, username=user)
         report.save() 
 
+        updateStationPrice(station.station_id)
         
         return Response(status=status.HTTP_201_CREATED)
 
@@ -193,7 +195,7 @@ class OverseeReport(APIView):
         oversee_thing = Oversees(username=requesting_user, report_no=report, remove_verdict=True, reason="")
         oversee_thing.save()
 
-
+        updateStationPrice(report.station.station_id)
         return Response("Report Removed", status=status.HTTP_200_OK)
 
 
@@ -242,7 +244,7 @@ class LoginView(APIView):
 
 class LogoutView(APIView):
 
-    def get(self, request, format=None):
+    def post(self, request, format=None):
         user = getUserFromSession(self.request.session.session_key)
         if user == None:
             return Response("User Not Logged in", status=status.HTTP_403_FORBIDDEN)
@@ -280,7 +282,7 @@ class GetStationView(APIView):
             return Response("Invalid Station ID: " + str(station_id), status=status.HTTP_404_NOT_FOUND)
 
         return Response(StationSerializer(station).data, status=status.HTTP_200_OK)
-
+    
 class StationView(generics.ListAPIView):
     queryset = FuelStation.objects.all()
     serializer_class = StationSerializer
@@ -444,7 +446,7 @@ class StationCommentView(APIView):
             commentinfo = CommentSerializer(comment).data
             data.append(commentinfo)
         return Response(data, status=status.HTTP_200_OK)
-
+    
 class CommentView(APIView):
     serializer_class = CommentSerializer
 
@@ -565,13 +567,11 @@ class UserPermsView(APIView):
 
         return Response(data, status=status.HTTP_200_OK)
 
-        
 
-    
 
 
 class GetFuelPricesView(APIView): 
-    serializer_class = FuelPriceSerializer
+    #serializer_class = FuelPriceSerializer
     lookup_url_kwarg = 'station_id'
     def get(self, request, format=None):
         station_id = request.GET.get(self.lookup_url_kwarg)
@@ -666,56 +666,145 @@ def checkForVerifiedPerms(sessionID):
     return user
 
 
+#need helpers for generating an id when one doesnt exist
+def generate_regular_gas_id():
+    while True:
+        code = random.randrange(2147483647)
+        if not RegularGas.objects.filter(id=code).exists():
+            return code
+
+def generate_premium_gas_id():
+    while True:
+        code = random.randrange(2147483647)
+        if not PremiumGas.objects.filter(id=code).exists():
+            return code
+
+def generate_diesel_id():
+    while True:
+        code = random.randrange(2147483647)
+        if not Diesel.objects.filter(id=code).exists():
+            return code
+
+def generate_ev_id():
+    while True:
+        code = random.randrange(2147483647)
+        if not EvStation.objects.filter(id=code).exists():
+            return code
+
+
+
 def updateStationPrice(station_id): # TODO add some sort of date contraint on whats considered for the avg price ALSO exclude reports that have been overseen with a remove verdict of true
-    Regular_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'REGULAR' GROUP BY station_id", [station_id])[0]
-    Premium_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'PREMIUM_GAS' GROUP BY station_id", [station_id])[0]
-    diesel_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'DIESEL' GROUP BY station_id", [station_id])[0]
-    ev_price = Reports.objects.raw("SELECT AVG(price_paid) FROM REPORTS WHERE station_id = %s AND fuel_type = 'EV_STATION' GROUP BY station_id", [station_id])[0]
+    
     
     # Get Station
     try: 
-        station = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE station_id = %s", [serializer.data.get('station')])[0]
+        station = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE station_id = %s",[station_id])[0]
     except IndexError:
         return None
 
-    # Update DB
+    #get avgs
+    #reg
 
-    try:
-        regular_gas = RegularGas.objects.raw("SELECT * FROM REGULAR_GAS WHERE station_id = %s", [station_id])[0]
-        regular_gas.price = Regular_price
-        regular_gas.save(update_fields=['price'])
-    except IndexError:
-        regular_gas = RegularGas(id=0, price=int(Regular_price), station_id=station)
-        regular_gas.save()
+    with connection.cursor() as cursor:
+        cursor.execute("""
+        SELECT AVG(price_paid)
+        FROM REPORTS
+        WHERE station_id = %s
+        AND fuel_type = 'regular'
+        AND time_of_report >= NOW() - INTERVAL 30 DAY
+        AND report_no NOT IN (
+            SELECT report_no
+            FROM OVERSEES
+            WHERE remove_verdict = 1
+        )
+        """,[station_id])
+        Regular_price = cursor.fetchone()[0]
 
+        cursor.execute("""
+        SELECT AVG(price_paid)
+        FROM REPORTS
+        WHERE station_id = %s
+        AND fuel_type = 'premium'
+        AND time_of_report >= NOW() - INTERVAL 30 DAY
+        AND report_no NOT IN (
+            SELECT report_no
+            FROM OVERSEES
+            WHERE remove_verdict = 1
+        )
+        """, [station_id])
+        Premium_price = cursor.fetchone()[0]
 
+        cursor.execute("""
+        SELECT AVG(price_paid)
+        FROM REPORTS
+        WHERE station_id = %s
+        AND fuel_type = 'diesel'
+        AND time_of_report >= NOW() - INTERVAL 30 DAY
+        AND report_no NOT IN (
+            SELECT report_no
+            FROM OVERSEES
+            WHERE remove_verdict = 1
+        )
+        """, [station_id])
+        diesel_price = cursor.fetchone()[0]
 
-    try:
-        premium_gas = PremiumGas.objects.raw("SELECT * FROM PREMIUM_GAS WHERE station_id = %s", [station_id])[0]
-        premium_gas.price = Premium_price
-        premium_gas.save(update_fields=['price'])
-    except IndexError:
-        premium_gas = PremiumGas(id=0, price=int(Premium_price), station_id=station)
-        premium_gas.save()
+        cursor.execute("""
+        SELECT AVG(price_paid)
+        FROM REPORTS
+        WHERE station_id = %s
+        AND fuel_type = 'ev'
+        AND time_of_report >= NOW() - INTERVAL 30 DAY
+        AND report_no NOT IN (
+            SELECT report_no
+            FROM OVERSEES
+            WHERE remove_verdict = 1
+        )
+        """, [station_id])
+        ev_price = cursor.fetchone()[0]
 
+    #update prices
+    if Regular_price is not None:
+        try:
+            regular_gas = RegularGas.objects.raw("SELECT * FROM REGULAR_GAS WHERE station_id = %s", [station_id])[0]
+            regular_gas.price = Regular_price
+            regular_gas.save(update_fields=['price'])
 
+        except IndexError:
+            regular_gas = RegularGas(id=generate_regular_gas_id(),price=Regular_price, station=station)
+            regular_gas.save()
+    else:
+        RegularGas.objects.filter(station_id=station_id).update(price=None)
 
-    try:
-        diesel_gas = Diesel.objects.raw("SELECT * FROM DIESEL WHERE station_id = %s", [station_id])[0]
-        diesel_gas.price = diesel_price
-        diesel_gas.save(update_fields=['price'])
-    except IndexError:
-        diesel_gas = Diesel(id=0, price=int(diesel_price), station_id=station)
-        diesel_gas.save()
+    if Premium_price is not None:
+        try:
+            premium_gas = PremiumGas.objects.raw("SELECT * FROM PREMIUM_GAS WHERE station_id = %s", [station_id])[0]
+            premium_gas.price = Premium_price
+            premium_gas.save(update_fields=['price'])
+        except IndexError:
+            premium_gas = PremiumGas(id=generate_premium_gas_id(),price=Premium_price, station=station)
+            premium_gas.save()
+    else:
+        PremiumGas.objects.filter(station_id=station_id).update(price=None)
 
-
-
-
-    try:
-        ev_gas = EvStation.objects.raw("SELECT * FROM EV_STATION WHERE station_id = %s", [station_id])[0]
-        ev_gas.price = ev_gas
-        ev_gas.save(update_fields=['price'])
-    except IndexError:
-        ev_gas = EvStation(id=0, price=int(ev_gas), station_id=station)
-        ev_gas.save()
+    if diesel_price is not None:
+        try:
+            diesel_gas = Diesel.objects.raw("SELECT * FROM DIESEL WHERE station_id = %s", [station_id])[0]
+            diesel_gas.price = diesel_price
+            diesel_gas.save(update_fields=['price'])
+        except IndexError:
+            diesel_gas = Diesel(id=generate_diesel_id(),price=diesel_price, station=station)
+            diesel_gas.save()
+    else:
+        Diesel.objects.filter(station_id=station_id).update(price=None)
+        
+    if ev_price is not None:
+        try:
+            ev_gas = EvStation.objects.raw("SELECT * FROM EV_STATION WHERE station_id = %s", [station_id])[0]
+            ev_gas.price = ev_price
+            ev_gas.save(update_fields=['price'])
+        except IndexError:
+            ev_gas = EvStation(id=generate_ev_id(),price=ev_price, station=station)
+            ev_gas.save()
+    else:
+        EvStation.objects.filter(station_id=station_id).update(price=None)
         

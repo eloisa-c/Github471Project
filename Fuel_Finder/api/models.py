@@ -72,7 +72,7 @@ class FuelStation(models.Model):
 
 class PremiumGas(models.Model):
     id = models.IntegerField(primary_key=True)
-    price = models.IntegerField(blank=True, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     station = models.ForeignKey(FuelStation, models.DB_CASCADE)
 
     class Meta:
@@ -82,7 +82,7 @@ class PremiumGas(models.Model):
 
 class RegularGas(models.Model):
     id = models.IntegerField(primary_key=True)
-    price = models.IntegerField(blank=True, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     station = models.ForeignKey(FuelStation, models.DB_CASCADE)
 
     class Meta:
@@ -92,7 +92,7 @@ class RegularGas(models.Model):
 
 class EvStation(models.Model):
     id = models.IntegerField(primary_key=True)
-    price = models.IntegerField(blank=True, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     station = models.ForeignKey('FuelStation', models.DB_CASCADE)
 
     class Meta:
@@ -102,7 +102,7 @@ class EvStation(models.Model):
 
 class Diesel(models.Model):
     id = models.IntegerField(primary_key=True)
-    price = models.IntegerField(blank=True, null=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, blank=True, null=True)
     station = models.ForeignKey('FuelStation', models.DB_CASCADE)
 
     class Meta:
