@@ -18,7 +18,7 @@ urlpatterns = [
 
     path('stations', StationView.as_view()),
     path('stations-in-region', StationsInUserRegionView.as_view()), 
-    path('get-station', GetStationView.as_view()),
+    path('get-station', StationView.as_view()),
 
     path('new-station', CreateStationView.as_view()),
     path('delete-station', DeleteStationView.as_view()),
@@ -38,8 +38,6 @@ urlpatterns = [
     path('remove-report', OverseeReport.as_view()),
 
     #fuel price paths
-    path('regular-prices', GetRegularGasPricesView.as_view()),
-    path('premium-prices', GetPremiumGasPricesView.as_view()),
-    path('diesel-prices', GetDieselPricesView.as_view()),
-    path('ev-prices', GetEVChargePricesView.as_view())
+    path('fuel-prices', GetFuelPricesView.as_view()),
+    
 ]
