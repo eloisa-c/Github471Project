@@ -4,8 +4,9 @@ from .views import index
 
 urlpatterns = [
     path('', index),
-    path('acount-creation', index),
+    path('account-creation', index),
     path('login', index),
+    path('manage-account', index),
     path('submit', index),
     path('stations', index),
     path('station/<str:station_id>', index),
@@ -13,7 +14,9 @@ urlpatterns = [
     path('verified/report-creation/<str:station_id>', index),
     path('verified/comment-creation/<str:station_id>', index),
 
-    
+    path('admin/regions', index),
+    path('admin/new-region', index),
+
     path('admin/users', index),
     path('admin/ban/<str:username>', index),
     path('admin/reports', index),

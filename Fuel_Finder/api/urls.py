@@ -3,10 +3,12 @@ from .views import *
 
 urlpatterns = [
     path('regions', RegionView.as_view()),
+    path('delete-region', DeleteRegionView.as_view()),
 
     path('users', UserView.as_view()),
     path('get-user', GetUserView.as_view()),
     path('new-user', CreateUserView.as_view()),
+    path('update-region', ManageAcountView.as_view()),
 
     path('ban', BanView.as_view()),
 

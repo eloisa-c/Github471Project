@@ -81,7 +81,7 @@ export default function StationsPage() {
                     Admin Pannel
                 </Button>}
 
-                {loggedIn && <Button color="primary" variant="contained" onClick={() => navigate("/account")}>
+                {loggedIn && <Button color="primary" variant="contained" onClick={() => navigate("/manage-account")}>
                     Account
                 </Button>}
 

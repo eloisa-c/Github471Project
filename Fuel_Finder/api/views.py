@@ -17,6 +17,45 @@ class RegionView(generics.ListAPIView):
     queryset = Region.objects.all()
     serializer_class = RegionSerializer
 
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid():
+            return Response("Region Already Exists", status=status.HTTP_403_FORBIDDEN)
+
+        # Check for admin perms (Throw 403 if not)
+        user =  checkForAdminPerms(self.request.session.session_key)
+        if user == None:
+            return Response("You must be an admin to do this", status=status.HTTP_403_FORBIDDEN)
+
+
+        region_code = serializer.data.get('region_code')
+
+        region = Region(region_code=region_code, number_of_ev_stations=0, number_of_gas_stations=0, market_trends=None)
+        region.save()
+
+        return Response("Region Created", status=status.HTTP_201_CREATED)
+
+class DeleteRegionView(APIView):
+    serializer_class = RegionSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid()
+
+        # Check for admin perms (Throw 403 if not)
+        user =  checkForAdminPerms(self.request.session.session_key)
+        if user == None:
+            return Response("Must be admin", status=status.HTTP_403_FORBIDDEN)
+
+        try: 
+            region = Region.objects.raw("SELECT * FROM REGION WHERE region_code = %s", [serializer.data.get('region_code')])[0]
+        except IndexError:
+            return Response("Invalid Region", status=status.HTTP_404_NOT_FOUND)
+
+        region.delete()
+        
+        return Response("Station Deleted", status=status.HTTP_200_OK)
+
 class GetUserView(APIView):
     serializer_class = UserSerializer
     lookup_url_kwarg = 'username'
@@ -101,7 +140,29 @@ class CreateUserView(APIView):
         # Create User Here (will need to hash and salt password) ALSO going to need to add a session-key field to the database
         return Response("Created", status=status.HTTP_201_CREATED)
 
+class ManageAcountView(APIView):
+    serializer_class = RegionSerializer
 
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid()
+
+        # Check for admin perms (Throw 403 if not)
+        user =  getUserFromSession(self.request.session.session_key)
+        if user == None:
+            return Response("Must be logged in", status=status.HTTP_403_FORBIDDEN)
+
+        try: 
+            region = Region.objects.raw("SELECT * FROM REGION WHERE region_code = %s", [serializer.data.get('region_code')])[0]
+        except IndexError:
+            return Response("Invalid Region", status=status.HTTP_404_NOT_FOUND)
+
+        user.region_code = region
+        user.save(update_fields=['region_code'])
+
+        return Response("Region Updated", status.HTTP_200_OK)
+
+        
         
 class ReportView(APIView):
     serializer_class = ReportSerializer
@@ -262,7 +323,10 @@ class StationsInUserRegionView(APIView):
         if user == None:
             stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION")
         else:
-            stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE region_code = %s", [user.region_code.region_code])
+            if user.region_code == None:
+                stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION")
+            else:
+                stations = FuelStation.objects.raw("SELECT * FROM FUEL_STATION WHERE region_code = %s", [user.region_code.region_code])
 
         data = []
         for station in stations:

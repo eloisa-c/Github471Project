@@ -14,7 +14,8 @@ import StationsPage from "./StationsPage"
 import StationPage from "./StationPage"
 import AdminPage from "./AdminPage"
 import ManageStation from "./ManageStation";
-import CreateStation from "./CreateStation"
+import CreateStation from "./CreateStation";
+import ManageRegionPage from "./ManageRegionPage";
 import {
     BrowserRouter as Router,
     Routes,
@@ -22,6 +23,9 @@ import {
     Link,
     Navigate,
 } from "react-router-dom";
+import CreateRegionPage from "./CreateRegionPage";
+import UpdateRegionPage from "./UpdateRegionPage";
+
 
 
 export default class HomePage extends Component {
@@ -51,7 +55,8 @@ export default class HomePage extends Component {
             <Routes>
                 <Route exact path='/'  Component={StationsPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
-                <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+                <Route path='/account-creation' Component={AcountCreationPage}> </Route>
+                <Route path='/manage-account' Component={UpdateRegionPage}> </Route>
 
                 <Route path='/stations' Component={StationsPage}> </Route>
                 <Route path='/station/:station_id' Component={StationPage}> </Route>
@@ -64,6 +69,8 @@ export default class HomePage extends Component {
                 <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
                 <Route path='/admin/new-station' Component={CreateStation}> </Route>
                 <Route path='/admin/stations' Component={ManageStation}> </Route>
+                <Route path='/admin/regions' Component={ManageRegionPage}> </Route>
+                <Route path='/admin/new-region' Component={CreateRegionPage}> </Route>
 
                 <Route path='/verified/report-creation/:station_id' Component={CreateReport} />
                 <Route path='/verified/comment-creation/:station_id' Component={CreateComment} />
