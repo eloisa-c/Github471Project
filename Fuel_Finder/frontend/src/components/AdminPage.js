@@ -98,6 +98,14 @@ export default function StationsPage() {
             >
                 Manage Stations
             </Button>
+            <Button
+                variant="contained"
+                color="secondary"
+                component={Link}
+                to="/admin/regions"
+            >
+                Manage Regions
+            </Button>
         </Box>
     )}
     <Button variant="outlined" color="primary" component={Link} to="/">

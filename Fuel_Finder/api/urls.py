@@ -3,6 +3,7 @@ from .views import *
 
 urlpatterns = [
     path('regions', RegionView.as_view()),
+    path('delete-region', DeleteRegionView.as_view()),
 
     path('users', UserView.as_view()),
     path('get-user', GetUserView.as_view()),
