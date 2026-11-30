@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import SubmitPage from './SubmitPage';
 import LoginPage from './LoginPage';
 import BanPage from './BanPage';
 import AcountCreationPage from './AcountCreationPage';
@@ -8,12 +7,14 @@ import CreateComment from './CreateComment';
 import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
-
 import ManageUsersPage from './ManageUsersPage';
 import OverseeReportsPage from "./OverseeReportsPage";
 import ModerateCommentsPage from "./ModerateCommentsPage";
 import StationsPage from "./StationsPage"
 import StationPage from "./StationPage"
+import AdminPage from "./AdminPage"
+import ManageStation from "./ManageStation";
+import CreateStation from "./CreateStation"
 import {
     BrowserRouter as Router,
     Routes,
@@ -49,18 +50,20 @@ export default class HomePage extends Component {
         return <Router>
             <Routes>
                 <Route exact path='/'  Component={StationsPage}></Route>
-                <Route path='/submit' Component={SubmitPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
                 <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+
                 <Route path='/stations' Component={StationsPage}> </Route>
                 <Route path='/station/:station_id' Component={StationPage}> </Route>
 
-
+                <Route path='/admin' Component={AdminPage}> </Route>
                 <Route path='/admin/users' Component={ManageUsersPage}> </Route>
                 <Route path='/admin/ban/:username' Component={BanPage}> </Route>
 
                 <Route path='/admin/reports' Component={OverseeReportsPage}> </Route>
                 <Route path='/admin/comments' Component={ModerateCommentsPage}> </Route>
+                <Route path='/admin/new-station' Component={CreateStation}> </Route>
+                <Route path='/admin/stations' Component={ManageStation}> </Route>
 
                 <Route path='/verified/report-creation/:station_id' Component={CreateReport} />
                 <Route path='/verified/comment-creation/:station_id' Component={CreateComment} />

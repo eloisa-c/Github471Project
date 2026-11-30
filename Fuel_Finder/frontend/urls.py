@@ -13,8 +13,12 @@ urlpatterns = [
     path('verified/report-creation/<str:station_id>', index),
     path('verified/comment-creation/<str:station_id>', index),
 
+    
     path('admin/users', index),
     path('admin/ban/<str:username>', index),
     path('admin/reports', index),
     path('admin/comments', index),
+    path('admin/new-station', index),
+    path('admin/stations', index),
+    path('admin', index),
 ]

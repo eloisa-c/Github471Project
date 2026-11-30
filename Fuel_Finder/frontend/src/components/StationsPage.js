@@ -145,10 +145,6 @@ export default function StationsPage() {
                             <ListItem key={c.name}
                             secondaryAction={
                                 <Box>
-                                
-                                <IconButton edge="end" aria-label="delete" onClick={() => navigate("/admin/ban/" + c.username)}>
-                                    <DeleteIcon />
-                                </IconButton>
                                 </Box>}
                                 
                             >

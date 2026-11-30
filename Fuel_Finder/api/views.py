@@ -317,7 +317,7 @@ class CreateStationView(APIView):
         station = FuelStation(station_id=self.generate_station_id(), location=location, name=name, region_code=region_code)
         station.save()
 
-        return Response(status=status.HTTP_201_CREATED)
+        return Response("Station Created", status=status.HTTP_201_CREATED)
         
 class DeleteStationView(APIView): 
     serializer_class = DeleteStationSerializer
@@ -338,7 +338,7 @@ class DeleteStationView(APIView):
 
         station.delete()
         
-        return Response(status=status.HTTP_200_OK)
+        return Response("Station Deleted", status=status.HTTP_200_OK)
 
 
 

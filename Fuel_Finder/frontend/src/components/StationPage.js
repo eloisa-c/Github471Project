@@ -178,6 +178,10 @@ export default function StationPage() {
                 </List>
             </Grid>
 
+            <Button variant="outlined" color="primary" component={Link} to="/">
+                            Back
+                        </Button>
+
             {error_msg}
         </Grid>
         
