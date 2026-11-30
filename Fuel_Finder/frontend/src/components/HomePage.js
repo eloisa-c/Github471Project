@@ -24,6 +24,7 @@ import {
     Navigate,
 } from "react-router-dom";
 import CreateRegionPage from "./CreateRegionPage";
+import UpdateRegionPage from "./UpdateRegionPage";
 
 
 
@@ -54,7 +55,8 @@ export default class HomePage extends Component {
             <Routes>
                 <Route exact path='/'  Component={StationsPage}></Route>
                 <Route path='/login' Component={LoginPage}> </Route>
-                <Route path='/acount-creation' Component={AcountCreationPage}> </Route>
+                <Route path='/account-creation' Component={AcountCreationPage}> </Route>
+                <Route path='/manage-account' Component={UpdateRegionPage}> </Route>
 
                 <Route path='/stations' Component={StationsPage}> </Route>
                 <Route path='/station/:station_id' Component={StationPage}> </Route>

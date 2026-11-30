@@ -8,6 +8,7 @@ urlpatterns = [
     path('users', UserView.as_view()),
     path('get-user', GetUserView.as_view()),
     path('new-user', CreateUserView.as_view()),
+    path('update-region', ManageAcountView.as_view()),
 
     path('ban', BanView.as_view()),
 

@@ -4,8 +4,9 @@ from .views import index
 
 urlpatterns = [
     path('', index),
-    path('acount-creation', index),
+    path('account-creation', index),
     path('login', index),
+    path('manage-account', index),
     path('submit', index),
     path('stations', index),
     path('station/<str:station_id>', index),
