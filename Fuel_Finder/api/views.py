@@ -8,9 +8,11 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 
 import hashlib, datetime, random
+from geopy.geocoders import Nominatim
+from geopy.exc import GeocoderTimedOut, GeocoderServiceError
 
 
-
+geolocator = Nominatim(user_agent="fuel-finder")
 
 # Create your views here.
 class RegionView(generics.ListAPIView):
@@ -380,8 +382,38 @@ class CreateStationView(APIView):
         except IndexError:
             return Response(status=status.HTTP_404_NOT_FOUND)
 
-        station = FuelStation(station_id=self.generate_station_id(), location=location, name=name, region_code=region_code)
+        try:
+            location_data = geolocator.geocode(location, timeout=10)
+
+            if location_data is None:
+                return Response(
+                    "Could not find coordinates for this location",
+                    status=status.HTTP_400_BAD_REQUEST
+                    )
+
+            latitude = location_data.latitude
+            longitude = location_data.longitude
+
+        except (GeocoderTimedOut, GeocoderServiceError):
+            return Response(
+                "Geocoding service unavailable",
+                status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
+
+        station = FuelStation(
+            station_id=self.generate_station_id(),
+            location=location,
+            name=name,
+            region_code=region_code,
+            latitude=latitude,
+            longitude=longitude
+        )
+
+        print("GEOCODED:", latitude, longitude)
+        print("BEFORE SAVE:", station.latitude, station.longitude)
         station.save()
+        station.refresh_from_db()
+        print("AFTER SAVE:", station.latitude, station.longitude)
 
         return Response("Station Created", status=status.HTTP_201_CREATED)
         

@@ -17,9 +17,23 @@ import Box from '@mui/material/Box';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
 import { useMatch, matchPath, useLocation } from "react-router-dom";
+import { useRef } from "react";
+import {
+    Map as MapLibreMap,
+    Marker,
+    setWorkerUrl
+} from 'maplibre-gl';
+import 'maplibre-gl/dist/maplibre-gl.css';
 
 
+setWorkerUrl(
+    new URL(
+        "maplibre-gl/dist/maplibre-gl-worker.mjs",
+        import.meta.url
+    ).toString()
+);
 
+//comment to force update
 export default function StationPage() {
     const[perms, setPerms] = useState("");
     const[station, setStation] = useState("");
@@ -35,6 +49,8 @@ export default function StationPage() {
     const[EV, setEV] = useState("");
     const[Premium, setPremium] = useState("");
 
+    const mapContainer = useRef(null);
+    const map = useRef(null);
 
     
     
@@ -95,6 +111,43 @@ export default function StationPage() {
         loadFuelPrices();
     }, []);
 
+
+
+    useEffect(() => {
+
+        if (
+            station.latitude == null ||
+            station.longitude == null ||
+            !mapContainer.current ||
+            map.current
+        ) {
+            return;
+        }
+
+        const latitude = Number(station.latitude);
+        const longitude = Number(station.longitude);
+
+        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+            return;
+        }
+
+        map.current = new MapLibreMap({
+            container: mapContainer.current,
+            style: "https://tiles.openfreemap.org/styles/liberty",
+            center: [longitude, latitude],
+            zoom: 14
+        });
+
+        new Marker()
+            .setLngLat([longitude, latitude])
+            .addTo(map.current);
+
+        return () => {
+            map.current?.remove();
+            map.current = null;
+        };
+    }, [station]);
+
     return (
         <Grid container direction={'column'} spacing={2} >
             <Grid item xs={12} align="center">
@@ -121,7 +174,15 @@ export default function StationPage() {
                 </Typography>
             </Grid>
             <Grid item xs={12} align="center"> 
-                Map Here
+                <Box
+                    ref={mapContainer}
+                    sx={{
+                        width: "100%",
+                        height: 400,
+                        borderRadius: 2,
+                        overflow: "hidden"
+                    }}
+                />
             </Grid>
 
             {/* Verified Only */}

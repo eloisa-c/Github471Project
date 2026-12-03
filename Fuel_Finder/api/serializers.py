@@ -43,7 +43,7 @@ class LoginSerializer(serializers.ModelSerializer):
 class StationSerializer(serializers.ModelSerializer):
     class Meta:
         model = FuelStation
-        fields = ('station_id', 'location', 'name', 'region_code')
+        fields = ('station_id', 'location', 'name', 'region_code', 'latitude', 'longitude')
 
 class CreateStationSerializer(serializers.ModelSerializer):
     class Meta:

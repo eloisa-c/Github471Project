@@ -35,7 +35,8 @@ export default function CreateStation() {
                 region_code: region_code
             }),
         });
-
+        console.log("Status:", response.status);
+        console.log("Response:", await response.text());
         navigate("/admin/stations")
         
     };

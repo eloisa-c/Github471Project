@@ -65,6 +65,9 @@ class FuelStation(models.Model):
     name = models.CharField(max_length=255)
     region_code = models.ForeignKey('Region', models.DB_SET_NULL, db_column='region_code', blank=True, null=True)
 
+    latitude = models.DecimalField(max_digits=10,decimal_places=7,blank=True,null=True)
+    longitude = models.DecimalField(max_digits=10,decimal_places=7,blank=True,null=True)
+
     class Meta:
         managed = False
         db_table = 'fuel_station'
