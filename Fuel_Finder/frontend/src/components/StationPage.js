@@ -41,24 +41,21 @@ export default function StationPage() {
     useEffect(() => {
         
 
-        async function loadDiesel() {
-            const requestOptions = {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    station: station_id
-                })
-            };
-
-            const response = await fetch('/api/diesel-prices', requestOptions)
-            if (!response.ok) {
-                setError_msg("Failed to connect to database")
+        
+        async function loadFuelPrices(){
+            const response = await fetch('/api/fuel-prices?station_id=' + station_id)
+            if (!response.ok){
+                setError_msg("Failed to load prices.")
             }
             else {
-                setDiesel(await response.json());
+                const data = await response.json();
+
+                setRegular(data.prices.regular);
+                setPremium(data.prices.premium);
+                setDiesel(data.prices.diesel);
+                setEV(data.prices.ev);
             }
         }
-    
 
 
         async function loadComments() {
@@ -95,6 +92,7 @@ export default function StationPage() {
         getPerms();
         loadStation();
         loadComments();
+        loadFuelPrices();
     }, []);
 
     return (
@@ -106,7 +104,21 @@ export default function StationPage() {
                 {station.location}
             </Grid>
             <Grid item xs={12} align="center"> 
-                {diesel.price}
+                <Typography variant="h5">
+                    Fuel Prices
+                </Typography>
+                <Typography>
+                    Regular: {regular ? `$${regular.price}` : "Unavailable"}
+                </Typography>
+                <Typography>
+                    Premium: {Premium ? `$${Premium.price}` : "Unavailable"}
+                </Typography>
+                <Typography>
+                    Diesel: {diesel ? `$${diesel.price}` : "Unavailable"}
+                </Typography>
+                <Typography>
+                    EV: {EV ? `$${EV.price}` : "Unavailable"}
+                </Typography>
             </Grid>
             <Grid item xs={12} align="center"> 
                 Map Here
