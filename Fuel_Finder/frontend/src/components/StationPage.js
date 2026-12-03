@@ -24,6 +24,7 @@ import {
     setWorkerUrl
 } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import './StationPage.css';
 
 
 setWorkerUrl(
@@ -114,39 +115,61 @@ export default function StationPage() {
 
 
     useEffect(() => {
+    if (
+        station.latitude == null ||
+        station.longitude == null ||
+        !mapContainer.current ||
+        map.current
+    ) {
+        return;
+    }
 
-        if (
-            station.latitude == null ||
-            station.longitude == null ||
-            !mapContainer.current ||
-            map.current
-        ) {
-            return;
-        }
+    const latitude = Number(station.latitude);
+    const longitude = Number(station.longitude);
 
-        const latitude = Number(station.latitude);
-        const longitude = Number(station.longitude);
+    if (
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude)
+    ) {
+        return;
+    }
 
-        if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
-            return;
-        }
+    map.current = new MapLibreMap({
+        container: mapContainer.current,
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        center: [longitude, latitude],
+        zoom: 16
+    });
 
-        map.current = new MapLibreMap({
-            container: mapContainer.current,
-            style: "https://tiles.openfreemap.org/styles/liberty",
-            center: [longitude, latitude],
-            zoom: 14
-        });
+    map.current.once("load", () => {
+        const markerElement = document.createElement("div");
 
-        new Marker()
+        markerElement.style.width = "40px";
+        markerElement.style.height = "40px";
+        markerElement.style.backgroundColor = "red";
+        markerElement.style.border = "4px solid white";
+        markerElement.style.borderRadius = "50%";
+        markerElement.style.boxShadow = "0 0 8px black";
+
+        const marker = new Marker({
+            color: "#e53935",
+            anchor: "bottom"
+        })
             .setLngLat([longitude, latitude])
             .addTo(map.current);
 
-        return () => {
-            map.current?.remove();
-            map.current = null;
-        };
-    }, [station]);
+        marker.getElement().style.position = "absolute";
+        marker.getElement().style.top = "0";
+        marker.getElement().style.left = "0";
+        marker.getElement().style.zIndex = "99999";
+
+    });
+
+    return () => {
+        map.current?.remove();
+        map.current = null;
+    };
+}, [station]);
 
     return (
         <Grid container direction={'column'} spacing={2} >
@@ -180,7 +203,8 @@ export default function StationPage() {
                         width: "100%",
                         height: 400,
                         borderRadius: 2,
-                        overflow: "hidden"
+                        overflow: "hidden",
+                        position: "relative"
                     }}
                 />
             </Grid>
