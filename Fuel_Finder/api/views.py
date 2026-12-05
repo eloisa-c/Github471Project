@@ -296,6 +296,15 @@ class LoginView(APIView):
             return Response("Invalid Username or Password", status=status.HTTP_403_FORBIDDEN)
 
 
+        # Check for ban 
+        
+        try:
+            banned_user = Bans.objects.filter(username=user.username)[0]
+            return Response("User Is Banned", status=status.HTTP_403_FORBIDDEN)
+        except IndexError:
+            pass
+            
+
         # Insert Upgrading regular users to verified users here <<< TODO
 
         user.session_id = self.request.session.session_key
@@ -724,12 +733,21 @@ class GetFuelPricesView(APIView):
 
 
 def getUserFromSession(sessionID):
-    # TODO Check if user is banned id so return None:
-
-
     # get the user attached to the session (if there is not one respond with a 404_not_found)
     try:
-        return User.objects.raw("SELECT * FROM USER WHERE session_id = %s", [sessionID])[0]
+        # Check if banned
+        user = User.objects.raw("SELECT * FROM USER WHERE session_id = %s", [sessionID])[0]
+
+        try:
+            banned_user = Bans.objects.filter(username=user.username)[0]
+            # Log the user out if banned
+            user.session_id = None
+            user.save(update_fields=['session_id'])
+            return None
+        except IndexError:
+            pass
+
+        return user
     except IndexError:
         return None
 
