@@ -78,7 +78,7 @@ export default function LoginPage(props) {
                     Don't have an account? Sign up here:
                 </Typography>
                 <Box sx={{ mt: 1 }}>
-                    <Button variant="outlined" color="secondary" component={Link} to="/acount-creation">
+                    <Button variant="outlined" color="secondary" component={Link} to="/account-creation">
                         Sign Up
                     </Button>
                 </Box>
