@@ -307,7 +307,7 @@ class LoginView(APIView):
 
 class LogoutView(APIView):
 
-    def post(self, request, format=None):
+    def get(self, request, format=None):
         user = getUserFromSession(self.request.session.session_key)
         if user == None:
             return Response("User Not Logged in", status=status.HTTP_403_FORBIDDEN)
