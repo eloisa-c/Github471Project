@@ -62,7 +62,7 @@ export default function ManageUsersPage(props) {
         }
         else {
             // on sucsess return to homepage
-            navigate('/');
+            loadUsers();
         }
 
     }
