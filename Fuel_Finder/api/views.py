@@ -834,7 +834,7 @@ def updateStationPrice(station_id): # TODO add some sort of date contraint on wh
         SELECT AVG(price_paid)
         FROM REPORTS
         WHERE station_id = %s
-        AND fuel_type = 'premium'
+        AND fuel_type = 'premium_gas'
         AND time_of_report >= NOW() - INTERVAL 30 DAY
         AND report_no NOT IN (
             SELECT report_no
@@ -862,7 +862,7 @@ def updateStationPrice(station_id): # TODO add some sort of date contraint on wh
         SELECT AVG(price_paid)
         FROM REPORTS
         WHERE station_id = %s
-        AND fuel_type = 'ev'
+        AND fuel_type = 'ev_station'
         AND time_of_report >= NOW() - INTERVAL 30 DAY
         AND report_no NOT IN (
             SELECT report_no
