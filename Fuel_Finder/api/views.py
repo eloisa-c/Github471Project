@@ -394,11 +394,7 @@ class CreateStationView(APIView):
         try:
             location_data = geolocator.geocode(location, timeout=10)
 
-            if location_data is None:
-                return Response(
-                    "Could not find coordinates for this location",
-                    status=status.HTTP_400_BAD_REQUEST
-                    )
+            
 
             latitude = location_data.latitude
             longitude = location_data.longitude
