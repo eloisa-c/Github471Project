@@ -65,7 +65,7 @@ export default function StationsPage() {
     </Typography>
 
     {admin && (
-        <Box sx={{ display: "flex", gap: 2 }}>
+        <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 2 }}>
             <Button
                 variant="contained"
                 color="secondary"
