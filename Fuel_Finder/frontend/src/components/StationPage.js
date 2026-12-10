@@ -179,7 +179,10 @@ export default function StationPage() {
                 </Button>
             </Grid>
             <Grid item xs={12} align="center">
-                {station.name}
+                
+                <Typography variant="h3">
+                    {station.name}
+                </Typography>
             </Grid>
             <Grid item xs={12} align="center">
                 {station.location}
@@ -201,7 +204,7 @@ export default function StationPage() {
                     EV: {EV ? `$${EV.price}` : "Unavailable"}
                 </Typography>
             </Grid>
-            
+
             <Grid item xs={12} align="center"> 
                 <Box
                     ref={mapContainer}
