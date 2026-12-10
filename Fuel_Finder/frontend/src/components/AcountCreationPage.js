@@ -32,6 +32,7 @@ export default function LoginPage(props) {
             })
         };
 
+        //Send request to Django backend
         const response = await fetch('/api/new-user', requestOptions);
         const data = await response.json();
         if (!response.ok) {
