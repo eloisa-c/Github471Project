@@ -104,13 +104,20 @@ export default function StationsPage() {
                 sx={{
                     minHeight: "10vh",
                     display: "flex",
-                    flexDirection: "column",
+                    flexDirection: "row",
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 4,
                     py: 4,
                 }}
-                ><Typography
+                >
+                    <Box
+                        component="img"
+                        src="/static/FF.drawio.png"
+                        alt="FuelFinder icon"
+                        sx={{ width: 50, height: 50 }}
+                    />
+                    <Typography
                         variant="h3"
                         component="h1"
                         sx={{ color:"secondary", fontWeight: "bold" }}
@@ -141,15 +148,27 @@ export default function StationsPage() {
                         '& ul': { padding: 0 },
                     }}>
                         {allStations.map((c, index) => (
-                            <Box component="section" sx={{ p: 2, border: '1px solid grey' }} onClick={(e) => navigate("/station/"+c.station_id)}>
+                            <Box
+                            key={c.station_id ?? c.name ?? index}
+                            component="section"
+                            sx={{p: 2,
+                                border: '1px solid grey',
+                                cursor: 'pointer',
+                                transition: 'background-color 0.15s ease',
+                                '&:hover': {
+                                    backgroundColor: '#e8f5e9',
+                                },
+                            }}
+                            onClick={(e) => navigate("/station/"+c.station_id)}>
                             <ListItem key={c.name}
                             secondaryAction={
                                 <Box>
                                 </Box>}
                                 
                             >
-                                {c.name}
-                                
+                                <Typography variant="h6" sx={{ fontWeight: "300" }}>
+                                    {c.name}
+                                </Typography>
                             </ListItem>
                             </Box>
                         ))}
