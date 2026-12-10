@@ -76,6 +76,16 @@ export default function StationsPage() {
         <Grid container direction={'column'} spacing={2} >
             {/* Login Button */}
             <Grid item xs={12} align="right"> 
+                <Box
+                    sx={{
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        alignItems: "center",
+                        gap: 1.5,
+                        px: 2,
+                        pt: 1,
+                    }}
+                >
 
                 {admin && <Button color="secondary" variant="contained" align="left" onClick={(e) => navigate("/admin")}>
                     Admin Pannel
@@ -93,7 +103,7 @@ export default function StationsPage() {
                     Logout
                 </Button>}
 
-                
+                </Box>
 
                 
             </Grid>
