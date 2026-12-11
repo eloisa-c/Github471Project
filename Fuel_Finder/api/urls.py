@@ -42,5 +42,6 @@ urlpatterns = [
 
     #fuel price paths
     path('fuel-prices', GetFuelPricesView.as_view()),
+    path('geocode-location', GeocodeLocationView.as_view()),
     
 ]

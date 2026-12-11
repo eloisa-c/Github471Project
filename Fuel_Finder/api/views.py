@@ -345,6 +345,24 @@ class StationsInUserRegionView(APIView):
 
         return Response(data, status=status.HTTP_200_OK)
 
+class GeocodeLocationView(APIView):
+    def post(self, request, format=None):
+        location = request.data.get("location")
+
+        if not location or not location.strip():
+            return Response({"error": "Location is required"},status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            location_data = geolocator.geocode(location, timeout=10)
+            if location_data is None:
+                return Response({"error": "Location could not be found"},status=status.HTTP_404_NOT_FOUND)
+
+            return Response({"latitude": location_data.latitude,"longitude": location_data.longitude}, status=status.HTTP_200_OK)
+        
+        except (GeocoderTimedOut, GeocoderServiceError):
+            return Response({"error": "Geocoding service is temporarily unavailable"},status=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 class GetStationView(APIView):
     lookup_url_kwarg = 'station_id'
 
