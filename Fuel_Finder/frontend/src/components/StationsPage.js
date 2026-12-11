@@ -43,13 +43,10 @@ export default function StationsPage() {
     const[verified, setVerified] = useState(false);
     const[admin, setAdmin] = useState(false);
     const[error_msg, setError_msg] = useState('');
-<<<<<<< HEAD
     const[user_location, setUserlocation] = useState("");
     const [userCoordinates, setUserCoordinates] = useState(null);
     const [locationError, setLocationError] = useState("");
-=======
     const [lowestRegularStation, setLowestRegularStation] = useState(null);
->>>>>>> 70d94d0bf22c53ac0c6a13211426f2cd5b6bac73
     
 
     async function handleLocationSubmit() {
