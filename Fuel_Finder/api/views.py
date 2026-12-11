@@ -682,6 +682,24 @@ class UserPermsView(APIView):
         return Response(data, status=status.HTTP_200_OK)
 
 
+class LowestRegularGasStationView(APIView):
+    def get(self, request):
+        lowest = (
+            RegularGas.objects.select_related("station")
+            .filter(price__isnull=False)
+            .order_by("price")
+            .first()
+        )
+        if not lowest:
+            return Response(None, status=status.HTTP_200_OK)
+
+        fs = lowest.station
+        return Response({
+            "station_id": fs.station_id,
+            "name": fs.name,
+            "location": fs.location,
+            "price": lowest.price,
+        })
 
 
 class GetFuelPricesView(APIView): 

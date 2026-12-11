@@ -16,6 +16,8 @@ import ListItem from '@mui/material/ListItem';
 import Box from '@mui/material/Box';
 import DeleteIcon from '@mui/icons-material/Delete';
 import IconButton from '@mui/material/IconButton';
+import Card from '@mui/material/Card';
+import CardContent from '@mui/material/CardContent';
 
 function calcDistance(lat1, lon1, lat2, lon2){
     const earthRadius = 6371;
@@ -41,9 +43,13 @@ export default function StationsPage() {
     const[verified, setVerified] = useState(false);
     const[admin, setAdmin] = useState(false);
     const[error_msg, setError_msg] = useState('');
+<<<<<<< HEAD
     const[user_location, setUserlocation] = useState("");
     const [userCoordinates, setUserCoordinates] = useState(null);
     const [locationError, setLocationError] = useState("");
+=======
+    const [lowestRegularStation, setLowestRegularStation] = useState(null);
+>>>>>>> 70d94d0bf22c53ac0c6a13211426f2cd5b6bac73
     
 
     async function handleLocationSubmit() {
@@ -113,6 +119,17 @@ export default function StationsPage() {
             }
         }
 
+        async function loadLowestRegular() {
+            // Replace with the exact URL path you added to api/urls.py
+            const response = await fetch('/api/stations/lowest-regular/');
+            if (!response.ok) {
+                setError_msg("Failed to connect to database");
+            } else {
+                const data = await response.json();
+                setLowestRegularStation(data);
+            }
+        }
+
         async function getPerms() {
             const response = await fetch("/api/user-perms")
             if (!response.ok) {
@@ -129,40 +146,90 @@ export default function StationsPage() {
         
         getPerms();
         loadStations();
+        loadLowestRegular();
     }, []);
 
     return (
         <Grid container direction={'column'} spacing={2} >
-            {/* Login Button */}
-            <Grid item xs={12} align="right"> 
+            
+            {/* Top Bar: Recommended Station (Top Left) + Auth Buttons (Top Right) */}
+            <Grid item xs={12}>
                 <Box
                     sx={{
                         display: "flex",
-                        justifyContent: "flex-end",
-                        alignItems: "center",
-                        gap: 1.5,
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        flexWrap: "wrap",
+                        gap: 2,
                         px: 2,
                         pt: 1,
                     }}
                 >
+                    <Card
+                        variant="outlined"
+                        sx={{
+                            minWidth: 260,
+                            maxWidth: 360,
+                            borderColor: "success.main",
+                            backgroundColor: "#f1f8e9",
+                            cursor: lowestRegularStation?.station_id ? "pointer" : "default",
+                        }}
+                        onClick={() => {
+                            if (lowestRegularStation?.station_id) {
+                                navigate(`/station/${lowestRegularStation.station_id}`);
+                            }
+                        }}
+                    >
+                        <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
+                            <Typography variant="subtitle2" sx={{ fontWeight: "bold" }}>
+                                Reccomended station based on price:
+                            </Typography>
 
-                {admin && <Button color="secondary" variant="contained" align="left" onClick={(e) => navigate("/admin")}>
-                    Admin Pannel
-                </Button>}
+                            {lowestRegularStation ? (
+                                <>
+                                    <Typography variant="body1" sx={{ fontWeight: 600, mt: 0.5 }}>
+                                        {lowestRegularStation.name}
+                                    </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Regular gas: ${Number(lowestRegularStation.price).toFixed(2)}
+                                    </Typography>
+                                </>
+                            ) : (
+                                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+                                    No regular gas price available
+                                </Typography>
+                            )}
+                        </CardContent>
+                    </Card>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            justifyContent: "flex-end",
+                            alignItems: "center",
+                            gap: 1.5,
+                            px: 2,
+                            pt: 1,
+                        }}
+                    >
 
-                {loggedIn && <Button color="primary" variant="contained" onClick={() => navigate("/manage-account")}>
-                    Account
-                </Button>}
+                    {admin && <Button color="secondary" variant="contained" align="left" onClick={(e) => navigate("/admin")}>
+                        Admin Pannel
+                    </Button>}
 
-                {!loggedIn && <Button color="secondary" variant="contained" onClick={(e) => navigate("/login")}>
-                    Login
-                </Button>}
+                    {loggedIn && <Button color="primary" variant="contained" onClick={() => navigate("/manage-account")}>
+                        Account
+                    </Button>}
 
-                {loggedIn && <Button color="primary" variant="contained" onClick={() => handleLogout()}>
-                    Logout
-                </Button>}
+                    {!loggedIn && <Button color="secondary" variant="contained" onClick={(e) => navigate("/login")}>
+                        Login
+                    </Button>}
+
+                    {loggedIn && <Button color="primary" variant="contained" onClick={() => handleLogout()}>
+                        Logout
+                    </Button>}
 
                 </Box>
+            </Box>
 
                 
             </Grid>
