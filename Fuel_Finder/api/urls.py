@@ -42,5 +42,7 @@ urlpatterns = [
 
     #fuel price paths
     path('fuel-prices', GetFuelPricesView.as_view()),
+
+    path("stations/lowest-regular/", LowestRegularGasStationView.as_view()),
     
 ]
