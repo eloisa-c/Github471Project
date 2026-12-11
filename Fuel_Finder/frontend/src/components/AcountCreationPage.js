@@ -22,6 +22,7 @@ export default function LoginPage(props) {
 
 
     async function handleCreateButtonPressed() {
+        //Create post request to send to Django backend
         const requestOptions = {
             method: 'POST',
             headers: {'Content-Type': 'application/json' },
