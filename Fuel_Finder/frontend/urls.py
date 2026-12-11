@@ -7,6 +7,7 @@ urlpatterns = [
     path('account-creation', index),
     path('login', index),
     path('manage-account', index),
+    path('cars', index),
     path('submit', index),
     path('stations', index),
     path('station/<str:station_id>', index),

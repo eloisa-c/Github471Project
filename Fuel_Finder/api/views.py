@@ -621,8 +621,61 @@ class BanView(APIView):
 
     
 
+class VehicleView(APIView):
+    serializer_class = VehicleSerializer
+
+    def get(self, request, format=None):
+        user = getUserFromSession(self.request.session.session_key)
+        if user == None:
+            return Response("You must be an logged in to do this", status=status.HTTP_403_FORBIDDEN)
+
+        vheicles = Vehicle.objects.filter(username=user)
+
+        data = []
+        for vheicle in vheicles:
+            data.append(VehicleSerializer(vheicle).data)
+        
+        return Response(data, status=status.HTTP_200_OK)
+        
 
 
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        if not serializer.is_valid():
+            return Response("Car Already Exists", status=status.HTTP_403_FORBIDDEN)
+
+        # Check for user
+        user = getUserFromSession(self.request.session.session_key)
+        if user == None:
+            return Response("You must be an logged in to do this", status=status.HTTP_403_FORBIDDEN)
+
+
+        vehicle_model = serializer.data.get('vehicle_model')
+
+        vehicle = Vehicle(username=user, vehicle_model=vehicle_model)
+        vehicle.save()
+
+        return Response("Vehicle Added", status=status.HTTP_201_CREATED)
+
+class DeleteVehicleView(APIView):
+    serializer_class = VehicleSerializer
+
+    def post(self, request, format=None):
+        serializer = self.serializer_class(data=request.data)
+        serializer.is_valid()
+
+        # Check for user
+        user = getUserFromSession(self.request.session.session_key)
+        if user == None:
+            return Response("You must be an logged in to do this", status=status.HTTP_403_FORBIDDEN)
+
+
+        vehicle_model = serializer.data.get('vehicle_model')
+
+        vehicle = Vehicle.objects.filter(username=user, vehicle_model=vehicle_model)
+        vehicle.delete()
+
+        return Response("Vehicle deleted", status=status.HTTP_200_OK)
 
 
 class VerifiedStatusView(APIView):

@@ -93,6 +93,12 @@ class RegionSerializer(serializers.ModelSerializer):
 
 
 
+class VehicleSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Vehicle
+        fields = ['vehicle_model']
+
+
 
 class BansSerializer(serializers.ModelSerializer):
     class Meta:

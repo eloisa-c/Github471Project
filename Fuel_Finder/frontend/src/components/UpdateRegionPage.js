@@ -88,9 +88,15 @@ export default function UpdateRegionPage() {
                 Change Region
             </Button>
 
+            <Button variant="outlined" color="primary" component={Link} to="/cars">
+                Manage Vehicles
+            </Button>
+
             <Button variant="outlined" color="primary" component={Link} to="/">
                 Back
             </Button>
+
+            
         </Box>
     );
 }

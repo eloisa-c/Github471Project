@@ -42,5 +42,8 @@ urlpatterns = [
 
     #fuel price paths
     path('fuel-prices', GetFuelPricesView.as_view()),
+
+    path('vehicle', VehicleView.as_view()),
+    path('delete-vehicle', DeleteVehicleView.as_view()),
     
 ]

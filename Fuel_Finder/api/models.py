@@ -28,6 +28,14 @@ class User(models.Model):
         managed = False
         db_table = 'user'
 
+class Vehicle(models.Model):
+    pk = models.CompositePrimaryKey('username', 'vehicle_model')
+    username = models.OneToOneField(User, models.DB_CASCADE, db_column='username')
+    vehicle_model = models.CharField(max_length=255, blank=True, null=False)
+
+    class Meta:
+        managed = False
+        db_table = 'vehicle'
 
 class Admin(models.Model):
     username = models.OneToOneField('User', models.DB_CASCADE, db_column='username', primary_key=True)
