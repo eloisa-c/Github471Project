@@ -63,20 +63,21 @@ export default function ManageRegionPage() {
         }, []);
 
     return (
-        <Box sx={{ flexGrow: 1, maxWidth: 752 }}>
-            <Grid container direction={'column'} spacing={2} >
-                <Grid item xs={12} align="center">
-                    <Typography component="h4" variant="h4">
-                        Regions:
-                    </Typography>
-                </Grid>
+        
+    <Grid container direction={'column'} spacing={2} >
+        <Grid item xs={12} align="center">
+            <Typography component="h4" variant="h4">
+                Regions:
+            </Typography>
+        </Grid>
             
         <List sx={{
             width: '100%',
+            maxWidth: 752,
+            mx: 'auto',                  
             bgcolor: 'background.paper',
-            position: 'relative',
             overflow: 'auto',
-            maxHeight: 700, // TODO FIGURE OUT HOW TO SIZE THIS BETTER <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
+            maxHeight: '70vh',           
             '& ul': { padding: 0 },
         }}>
             {allRegions.map((c) => (
@@ -127,6 +128,6 @@ export default function ManageRegionPage() {
                 <p>{error_msg}</p>
             </Grid>
             </Grid>
-        </Box>
+
     )
 }

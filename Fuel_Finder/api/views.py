@@ -393,17 +393,12 @@ class CreateStationView(APIView):
 
         try:
             location_data = geolocator.geocode(location, timeout=10)
-
-            
-
             latitude = location_data.latitude
             longitude = location_data.longitude
 
-        except (GeocoderTimedOut, GeocoderServiceError):
-            return Response(
-                "Geocoding service unavailable",
-                status=status.HTTP_503_SERVICE_UNAVAILABLE
-            )
+        except:
+            latitude = None
+            longitude = None
 
         station = FuelStation(
             station_id=self.generate_station_id(),
